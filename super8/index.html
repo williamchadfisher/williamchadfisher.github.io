@@ -143,6 +143,7 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
     <div><h2>Quality</h2><select id="jq"><option value="fine">Fine</option><option value="normal" selected>Normal</option><option value="basic">Basic</option></select></div>
     <div><h2>Date stamp</h2><select id="dstamp"><option value="off">Off</option><option value="today">Today</option><option value="2005">Today, in 2005</option></select></div>
     <div><h2>Show</h2><select id="lcd"><option value="photo">Photo only</option><option value="lcd">On the camera screen</option></select></div>
+    <div><h2>Light streaks</h2><select id="smear"><option value="off">Off</option><option value="on">On (bright lights)</option></select></div>
   </div>
   <div class="sl">
     <label for="cnoise">Sensor noise<input type="range" id="cnoise" min="0" max="100" value="45"><output id="o-cnoise">45</output></label>
@@ -359,7 +360,7 @@ function developCP(el,r,fx,t){
   }
   x.putImageData(od,0,0);
   const u=Math.max(1,Math.max(W,H)/1600);
-  for(let X=0;X<W;X++){const n=col[X];if(n>=2&&n<H*.12){x.fillStyle=`rgba(255,238,255,${Math.min(.55,n/(H*.025))})`;x.fillRect(X,0,u,H)}}
+  if($('smear').value==='on')for(let X=0;X<W;X++){const n=col[X];if(n>=H*.012&&n<H*.12){x.fillStyle=`rgba(255,238,255,${Math.min(.55,n/(H*.025))})`;x.fillRect(X,0,u,H)}}
   if(fr>0)glow(c,6,[150,50,255],.86,fr*.6,.01);
   if($('dstamp').value!=='off'){
     const fs=Math.round(Math.min(W,H)*.055);x.save();x.font=`${fs}px VT323,monospace`;x.textAlign='right';x.textBaseline='bottom';
@@ -631,7 +632,7 @@ for(const id of['grain','halo','age','leak','vig','cnoise','fringe','csat'])$(id
 document.querySelectorAll('[name=stock]').forEach(e=>e.addEventListener('change',render));
 const reView=()=>{if(mode==='video'&&!running&&resBlob)view('img')};
 $('frame').addEventListener('change',()=>{reView();render()});
-for(const id of['flash','wb','jq','dstamp','lcd'])$(id).addEventListener('change',()=>{reView();render()});
+for(const id of['flash','wb','jq','dstamp','lcd','smear'])$(id).addEventListener('change',()=>{reView();render()});
 $('isz').addEventListener('change',()=>{reView();resize();render()});
 document.querySelectorAll('[name=camera]').forEach(e=>e.addEventListener('change',()=>{if(running)return;reView();resize();ui();render()}));
 $('roll').addEventListener('click',()=>{seed=(Math.random()*1e6)|0;if(mode==='video'&&!running)view('img');render()});
