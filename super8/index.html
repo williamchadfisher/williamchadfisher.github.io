@@ -3,9 +3,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tuti's Camera Roll</title>
+<link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Tuti's Camera Roll is a retro camera filter for photos and videos. Take or upload a photo or video and choose a camera look: Super 8 home-movie film, a 2005 Coolpix S4 digital compact, or an Olympus Trip 500 35mm film point-and-shoot. Adjust grain, colour, flash, date stamps and borders, then save the result. Like a vintage camera app or film filter.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-weight:400;font-display:swap;src:url(fonts/work-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-weight:600;font-display:swap;src:url(fonts/work-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"VT323";font-weight:400;font-display:swap;src:url(fonts/vt323-latin-400-normal.woff2) format("woff2")}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a0f0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Camera Roll">
+<link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{color-scheme:dark;--bg:#1a0f0c;--panel:#26160f;--ink:#f2e6d0;--mute:#c9b294;--red:#e5322b;--line:#41291d}
 *{box-sizing:border-box;min-width:0}
@@ -88,13 +100,24 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
 .roll{background:transparent;color:var(--ink);border:1px solid #6b4532;width:100%}
 .note{font-size:14px;color:var(--mute)}
 .grp{display:grid;gap:18px}
+.presets{display:grid;gap:10px}.presets .acts{display:flex;flex-wrap:wrap;gap:8px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px}
+.pchip{display:inline-flex;align-items:center;border:1px solid #6b4532;border-radius:99px;overflow:hidden}
+.pchip button{background:none;border:0;color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer;font:600 15px "Work Sans",system-ui,sans-serif}
+.pchip .x{padding:0 12px;color:var(--mute);border-left:1px solid var(--line)}
+.prow{display:flex;gap:8px}
+.prow input{flex:1;min-height:44px;font:16px "Work Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.plabel{display:inline-flex;align-items:center;position:relative}
+.plabel input{position:absolute;opacity:0;width:1px;height:1px}
+.plabel:focus-within{outline:3px solid var(--red);outline-offset:2px}
 </style>
 <div class="panel">
   <div class="row">
     <label class="btn main">Take photo<input id="cam" type="file" accept="image/*" capture="environment"></label>
-    <label class="btn alt">Upload photo<input id="pick" type="file" accept="image/*"></label>
+    <label class="btn alt">Upload photo<input id="pick" type="file" accept="image/*" multiple></label>
     <label class="btn main">Record video<input id="vcam" type="file" accept="video/*" capture="environment"></label>
     <label class="btn alt">Upload video<input id="vpick" type="file" accept="video/*"></label>
+    <button class="btn vfo" id="vfopen" type="button">Live viewfinder</button>
   </div>
 
   <div>
@@ -103,7 +126,27 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
       <label><input type="radio" name="camera" id="c-s8" value="s8" checked><i style="background:linear-gradient(135deg,#f2a640,#5a2a14)"></i>Super 8 film</label>
       <label><input type="radio" name="camera" id="c-cp" value="cp"><i style="background:linear-gradient(135deg,#e3e7ec,#5f6a77)"></i>Coolpix S4</label>
       <label><input type="radio" name="camera" id="c-tp" value="tp"><i style="background:linear-gradient(135deg,#efe0bb,#9a8358)"></i>Olympus Trip 500</label>
+      <label><input type="radio" name="camera" id="c-gr" value="gr"><i style="background:linear-gradient(135deg,#4a4a4a,#0b0b0b)"></i>Ricoh GR III</label>
     </div>
+  </div>
+
+  <div id="rollc" class="rollc"></div>
+
+  <div class="sl">
+    <h2 style="margin:0">Adjust</h2>
+    <label for="adjT">Temperature<input type="range" id="adjT" min="-100" max="100" value="0"><output id="o-adjT">0</output></label>
+    <label for="adjE">Exposure<input type="range" id="adjE" min="-200" max="200" step="10" value="0"><output id="o-adjE">0.0</output></label>
+    <label for="adjB">Brightness<input type="range" id="adjB" min="-100" max="100" value="0"><output id="o-adjB">0</output></label>
+    <label for="shake">Video shake<input type="range" id="shake" min="0" max="100" value="0"><output id="o-shake">0</output></label>
+    <button class="pill" id="adjR" type="button" style="justify-self:start">Reset adjustments</button>
+  </div>
+
+  <div class="presets">
+    <h2 style="margin:0">My presets</h2>
+    <div class="pchips" id="plist"></div>
+    <div class="prow"><input id="pname" type="text" maxlength="40" placeholder="Name this look" autocomplete="off" aria-label="Preset name"><button class="pill hot" id="psave" type="button">Save preset</button></div>
+    <div class="acts"><button class="pill" id="pexp" type="button">Export presets</button><label class="pill plabel">Import presets<input id="pimp" type="file" accept=".json,application/json"></label></div>
+    <p class="note">Presets are kept on this phone, in this browser. Export them now and then to keep a copy.</p>
   </div>
 
   <div id="s8c" class="grp">
@@ -130,6 +173,8 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
       <select id="frame">
         <option value="strip">Film strip</option>
         <option value="gate">Rounded gate</option>
+        <option value="s8l">Super 8 gate, landscape</option>
+        <option value="s8p">Super 8 gate, portrait</option>
         <option value="none">No border</option>
       </select></div>
     <div><button class="btn roll" id="roll" type="button" style="height:100%;margin-top:0">New roll</button></div>
@@ -155,7 +200,7 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
 
   <div id="tpc" class="grp" hidden>
   <div class="two">
-    <div><h2>Film</h2><select id="tfilm"><option value="gold">Everyday 200</option><option value="portra">Portrait 400</option><option value="ultra">Ultra 400</option><option value="bw">Black &amp; white 400</option></select></div>
+    <div><h2>Film</h2><select id="tfilm"><option value="gold">Everyday 200</option><option value="portra">Portrait 400</option><option value="ultra">Ultra 400</option><option value="cool">Cool 400</option><option value="bw">Black &amp; white 400</option></select></div>
     <div><h2>Flash</h2><select id="tflash"><option value="off">Off</option><option value="on">On</option></select></div>
     <div><h2>Date stamp</h2><select id="tdate"><option value="off">Off</option><option value="today">Today</option><option value="2002">Today, in 2002</option></select></div>
     <div><h2>Border</h2><select id="tborder"><option value="print">Photo print</option><option value="neg">Negative scan</option><option value="none">None</option></select></div>
@@ -165,6 +210,20 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
     <label for="tvig">Vignette<input type="range" id="tvig" min="0" max="100" value="60"><output id="o-tvig">60</output></label>
     <label for="tleak">Light leak<input type="range" id="tleak" min="0" max="100" value="15"><output id="o-tleak">15</output></label>
     <label for="tfade">Fade<input type="range" id="tfade" min="0" max="100" value="30"><output id="o-tfade">30</output></label>
+  </div>
+  </div>
+
+  <div id="grc" class="grp" hidden>
+  <div class="two">
+    <div><h2>Image control</h2><select id="grm">
+      <option value="pos">Positive Film</option><option value="neg">Negative Film</option><option value="hibw">Hi-Contrast B&amp;W</option>
+      <option value="std">Standard</option><option value="vivid">Vivid</option><option value="mono">Monotone</option>
+      <option value="bleach">Bleach Bypass</option><option value="retro">Retro</option><option value="cross">Cross Processing</option></select></div>
+    <div><h2>Crop</h2><select id="grcrop"><option value="1">Off (28mm)</option><option value="0.8">35mm</option><option value="0.56">50mm</option></select></div>
+  </div>
+  <div class="sl">
+    <label for="grgrain">Grain<input type="range" id="grgrain" min="0" max="100" value="40"><output id="o-grgrain">40</output></label>
+    <label for="grvig">Vignette<input type="range" id="grvig" min="0" max="100" value="30"><output id="o-grvig">30</output></label>
   </div>
   </div>
 
@@ -181,7 +240,50 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
   <p class="note" id="note">Videos develop in real time at 18 frames a second, so a 30-second clip takes about 30 seconds. Changes to the sliders show up live while it runs.</p>
 </div>
 </div>
+
+<style>
+.vfo{grid-column:1/-1;background:var(--ink);color:#1a0f0c;border:0}
+.rollc{border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px}
+.rollc p{font-size:15px}.rollc .acts{display:flex;flex-wrap:wrap;gap:8px}
+.rollc select{width:auto;min-width:8em}
+.dots{display:flex;flex-wrap:wrap;gap:4px}.dots i{width:10px;height:14px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--red)}
+.gal{background:var(--panel);border-radius:10px;padding:18px;display:grid;gap:14px}
+.galhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.galhead h2{font-size:20px;color:var(--ink);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.grid button{padding:0;border:0;background:#0b0806;border-radius:6px;overflow:hidden;cursor:pointer;position:relative;aspect-ratio:3/2}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid span{position:absolute;left:6px;bottom:4px;font:16px VT323,monospace;color:#e2a048}
+#vf{position:fixed;inset:0;background:#000;z-index:50;display:grid;place-items:center}
+#vfc{max-width:100vw;max-height:100vh;width:auto;height:auto;display:block}
+.vftop,.vfbot{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:10px}
+.vftop{top:0}.vfbot{bottom:0;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+.vfb{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:99px;min-height:44px;padding:0 16px;cursor:pointer}
+#vfmsg,#vfcount{color:#fff;font-size:14px;text-shadow:0 1px 3px #000;min-width:4em}
+#shutter{width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.35);background-clip:padding-box;cursor:pointer}
+#shutter:active{transform:scale(.94)}
+#vfflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#vfflash.go{animation:fl .35s ease-out}
+@keyframes fl{from{opacity:.9}to{opacity:0}}
+</style>
+<section id="gal" class="gal" hidden>
+  <div class="galhead"><h2 id="galt">Your roll</h2>
+    <span class="acts">
+      <button class="pill hot" id="galsave" type="button">Save all</button>
+      <button class="pill" id="galsheet" type="button">Contact sheet</button>
+      <button class="pill" id="galredo" type="button" hidden>Re-develop with current settings</button>
+      <button class="pill" id="galclose" type="button">Close</button>
+    </span></div>
+  <div class="grid" id="grid"></div>
+</section>
 </main>
+
+<div id="vf" hidden>
+  <canvas id="vfc"></canvas>
+  <div class="vftop"><button class="vfb" id="vfx" type="button">Close</button><span id="vfmsg"></span><button class="vfb" id="vfflip" type="button">Flip</button></div>
+  <div class="vfbot"><span id="vfcount"></span><button id="shutter" type="button" aria-label="Take picture"></button><span style="min-width:4em"></span></div>
+  <div id="vfflash"></div>
+</div>
 
 <script>
 {
@@ -200,16 +302,28 @@ const STOCKS={
 
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const P={};
+const SRGB2LIN=new Float32Array(256),LOGE=new Float32Array(256);
+for(let i=0;i<256;i++){const v=i/255;SRGB2LIN[i]=v<=.04045?v/12.92:((v+.055)/1.055)**2.4;LOGE[i]=Math.log2(Math.max(SRGB2LIN[i],.0004)/.18)}
+const ADJ={k:'',v:null};
+function adjLUT(withExp){
+  const t=+$('adjT').value/100,e=withExp?+$('adjE').value/100:0,b=+$('adjB').value/100,key=[t,e,b].join('|');
+  if(ADJ.k===key)return ADJ.v;ADJ.k=key;
+  if(!t&&!e&&!b)return ADJ.v=null;
+  const g=[1+.24*t,1+.03*t,1-.26*t].map(v=>v*2**e),gm=b>0?1/(1+b*.8):1-b*.8;
+  return ADJ.v=g.map(gc=>{const a=new Uint8ClampedArray(256);for(let i=0;i<256;i++){let l=SRGB2LIN[i]*gc;l=l>1?1:l;const y=l<=.0031308?l*12.92:1.055*l**(1/2.4)-.055;a[i]=Math.round(255*y**gm)}return a});
+}
+function adjIn(d,withExp){const L=adjLUT(withExp);if(!L)return d;const a=L[0],b=L[1],c=L[2];for(let i=0;i<d.length;i+=4){d[i]=a[d[i]];d[i+1]=b[d[i+1]];d[i+2]=c[d[i+2]]}return d}
 function pool(k,w,h){let c=P[k];if(!c)c=P[k]=document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h}return c}
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const dims=el=>[el.videoWidth||el.naturalWidth||el.width,el.videoHeight||el.naturalHeight||el.height];
 const camera=()=>document.querySelector('[name=camera]:checked').value;
-const fps=()=>({cp:15,tp:24}[camera()]||18);
+const fps=()=>({cp:15,tp:24,gr:30}[camera()]||18);
 function size(el,video){
   const[sw,sh]=dims(el);let long=video?960:1440;
   if(camera()==='cp')long=video?640:{'6m':2816,'2m':1600,vga:640}[$('isz').value];
-  if(camera()==='tp')long=video?960:1800;
-  const short=Math.round(long*(camera()==='tp'?2/3:.75));[W,H]=sh>sw*1.05?[short,long]:[long,short];
+  if(camera()==='tp'||camera()==='gr')long=video?960:1800;
+  const short=Math.round(long*(camera()==='tp'||camera()==='gr'?2/3:.75));[W,H]=sh>sw*1.05?[short,long]:[long,short];
+  if(camera()==='s8'){const f=$('frame').value;if(f==='s8l'||f==='s8p'){const s2=(Math.round(long*4.22/5.69)>>1)<<1;[W,H]=f==='s8l'?[long,s2]:[s2,long]}}
 }
 function resize(){const el=mode==='video'?vid:src;if(!el)return;size(el,mode==='video');if(mode==='photo')setOrig()}
 
@@ -253,7 +367,7 @@ function lut(st,fade){
   return L;
 }
 
-function cropBox(el){const[sw,sh]=dims(el),ar=H/W;let cw=sw,ch=sw*ar;if(ch>sh){ch=sh;cw=sh/ar}return[(sw-cw)/2,(sh-ch)/2,cw,ch]}
+function cropBox(el,z=1){const[sw,sh]=dims(el),ar=H/W;let cw=sw,ch=sw*ar;if(ch>sh){ch=sh;cw=sh/ar}cw*=z;ch*=z;return[(sw-cw)/2,(sh-ch)/2,cw,ch]}
 
 function base(el,r){
   const c=pool('base',W,H),x=c.getContext('2d'),[sx,sy,cw,ch]=cropBox(el),u=Math.max(W,H)/1440;
@@ -281,7 +395,17 @@ function glow(c,div,col,thr,alpha,grow){
 
 function makeFx(r,video){return{video,side:r()<.5?-1:1,ly:.15+r()*.7,lr:.35+r()*.25,ph:r()*6.28,scr:Array.from({length:4},()=>({x:r(),a:r()}))}}
 
-function develop(el,r,fx,t){const c=camera();return c==='cp'?developCP(el,r,fx,t):c==='tp'?developTP(el,r,fx,t):developS8(el,r,fx,t)}
+function develop(el,r,fx,t){const c=camera();return shakeIt(c==='cp'?developCP(el,r,fx,t):c==='tp'?developTP(el,r,fx,t):c==='gr'?developGR(el,r,fx,t):developS8(el,r,fx,t),fx,t)}
+function shakeIt(c,fx,t){
+  const s=+$('shake').value/100;if(!fx.video||fx.live||s<=0)return c;
+  const p=fx.ph,A=Math.max(W,H)*.03*s,j=()=>(Math.random()-.5)*A*.3;
+  const dx=(Math.sin(t*1.7+p)*.6+Math.sin(t*4.3+p*2)*.3)*A+j(),dy=(Math.sin(t*1.3+p*3)*.6+Math.sin(t*5.1+p)*.25)*A+j();
+  const rot=(Math.sin(t*1.1+p*1.5)*.6+Math.sin(t*3.7+p)*.4)*.012*s,z=1+2.2*A/Math.min(W,H)+Math.abs(rot)*1.2;
+  const o=pool('shake',W,H),x=o.getContext('2d');
+  x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
+  x.translate(W/2+dx,H/2+dy);x.rotate(rot);x.scale(z,z);x.drawImage(c,-W/2,-H/2);x.setTransform(1,0,0,1,0,0);
+  return o;
+}
 
 function developS8(el,r,fx,t){
   const v=id=>+$(id).value/100;
@@ -289,7 +413,7 @@ function developS8(el,r,fx,t){
   const st=STOCKS[document.querySelector('[name=stock]:checked').value];
   noise();
   const c=base(el,r),x=c.getContext('2d');
-  const s=x.getImageData(0,0,W,H).data;
+  const s=adjIn(x.getImageData(0,0,W,H).data,true);
   if(!od||od.width!==W||od.height!==H)od=x.createImageData(W,H);
   const o=od.data,L=lut(st,age*.6),L0=L[0],L1=L[1],L2=L[2],sat=st.sat,cx=W/2,cy=H/2,ca=3.2*Math.max(W,H)/1440,ga=grain*34,bw=W>>1;
   const fo=fx.video?(r()*W*32|0):0,bo=fx.video?(r()*bw*16|0):0;
@@ -354,7 +478,7 @@ function developCP(el,r,fx,t){
   x.setTransform(1,0,0,1,0,0);x.imageSmoothingQuality='high';x.drawImage(el,sx,sy,cw,ch,0,0,W,H);
   const k=W>900?.7:.88,sc=pool('soft',Math.max(2,W*k|0),Math.max(2,H*k|0)),scx=sc.getContext('2d');
   scx.imageSmoothingQuality='high';scx.drawImage(c,0,0,sc.width,sc.height);x.drawImage(sc,0,0,W,H);
-  const s=x.getImageData(0,0,W,H).data;
+  const s=adjIn(x.getImageData(0,0,W,H).data,true);
   if(!od||od.width!==W||od.height!==H)od=x.createImageData(W,H);
   const o=od.data,bw=W>>1,cx=W/2,cy=H/2,sat=1.12+punch*.5,ex=flash?1:1.08;
   const nC=nz*50,nL=nz*12,fo=fx.video?(r()*W*32|0):0,bo=fx.video?(r()*bw*16|0):0,o2=bw*5+11,o3=bw*9+23;
@@ -387,50 +511,70 @@ function developCP(el,r,fx,t){
 }
 
 const TFILMS={
-  gold:{lift:[22,15,9],gain:[252,238,212],con:1.15,sat:1.12},
-  portra:{lift:[26,21,18],gain:[247,238,226],con:.98,sat:.9},
-  ultra:{lift:[14,9,8],gain:[253,236,212],con:1.3,sat:1.32},
-  bw:{lift:[18,18,18],gain:[242,242,242],con:1.25,sat:0}
+  gold:{iso:200,sp:[.16,0,-.2],k:[.74,.76,.8],sat:.98,sh:[.006,.014,-.004],hi:[.022,.012,-.026],lift:.05,top:1.05},
+  portra:{iso:400,sp:[.18,0,-.1],k:[.68,.69,.72],sat:.9,sh:[-.006,.006,.018],hi:[.024,.014,-.004],lift:.06,top:1.04},
+  ultra:{iso:400,sp:[.18,.02,-.16],k:[.88,.9,.94],sat:1.16,sh:[0,.004,.014],hi:[.022,.01,-.028],lift:.04,top:1.06},
+  cool:{iso:400,sp:[-.08,.14,.06],k:[.82,.88,.84],sat:1.12,sh:[-.012,.018,.012],hi:[0,.012,.004],lift:.045,top:1.05},
+  bw:{iso:400,bw:1,sp:[0,0,0],k:[.86,.86,.86],sat:0,sh:[.006,.004,0],hi:[.012,.008,0],lift:.04,top:1.05}
 };
+function tpCurves(st,fade){
+  const lift=st.lift+fade*.08,top=st.top-fade*.08,C=[];
+  for(let c=0;c<3;c++){const a=st.k[c]*1.15,b=.323/a-st.sp[c],T=new Float32Array(1024);
+    for(let i=0;i<1024;i++){const xx=i/64-10;T[i]=lift+(top-lift)/(1+Math.exp(-a*(xx-b)))}C.push(T)}
+  return C;
+}
+function sharpen(c,amt){
+  const x=c.getContext('2d'),A=x.getImageData(0,0,W,H),d=A.data;
+  const h=pool('shh',Math.max(2,W/2|0),Math.max(2,H/2|0)),hx=h.getContext('2d');hx.imageSmoothingQuality='high';hx.drawImage(c,0,0,h.width,h.height);
+  const b=pool('shb',W,H),bx=b.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(h,0,0,W,H);const e=bx.getImageData(0,0,W,H).data;
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],bb=d[i+2];d[i]=r+(r-e[i])*amt;d[i+1]=g+(g-e[i+1])*amt;d[i+2]=bb+(bb-e[i+2])*amt}
+  x.putImageData(A,0,0);
+}
 
 function developTP(el,r,fx,t){
-  const v=id=>+$(id).value/100,grain=v('tgrain'),vig=v('tvig'),leak=v('tleak'),fade=v('tfade');
-  const st=TFILMS[$('tfilm').value],flash=$('tflash').value==='on';
+  const v=id=>+$(id).value/100,grain=v('tgrain'),vig=v('tvig'),leak=v('tleak'),fade=v('tfade'),ev=+$('adjE').value/100+.3;
+  const st=TFILMS[$('tfilm').value],flash=$('tflash').value==='on',bwm=!!st.bw;
   noise();
-  const c=pool('base',W,H),x=c.getContext('2d'),[sx,sy,cw,ch]=cropBox(el);
-  x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
-  x.imageSmoothingQuality='high';x.drawImage(el,sx,sy,cw,ch,0,0,W,H);
-  const f=760/Math.max(W,H),sm=pool('soft',Math.max(2,W*f|0),Math.max(2,H*f|0)),smx=sm.getContext('2d');smx.imageSmoothingQuality='high';smx.drawImage(c,0,0,sm.width,sm.height);
-  const f2=300/Math.max(W,H),bl=pool('blur2',Math.max(2,W*f2|0),Math.max(2,H*f2|0)),blx=bl.getContext('2d');blx.imageSmoothingQuality='high';blx.drawImage(c,0,0,bl.width,bl.height);
-  x.drawImage(bl,0,0,W,H);
-  const mk2=pool('mask',W,H),mx=mk2.getContext('2d');
-  mx.globalCompositeOperation='copy';mx.imageSmoothingQuality='high';mx.drawImage(sm,0,0,W,H);
-  mx.globalCompositeOperation='destination-in';
-  const g=mx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'#000');g.addColorStop(.5,'#000');g.addColorStop(1,'rgba(0,0,0,0)');
-  mx.fillStyle=g;mx.fillRect(0,0,W,H);mx.globalCompositeOperation='source-over';
-  x.drawImage(mk2,0,0);
-  const s=x.getImageData(0,0,W,H).data;
+  const[sx,sy,cw,ch]=cropBox(el),S=pool('tpS',W,H),Sx=S.getContext('2d');Sx.imageSmoothingQuality='high';
+  const f=1250/Math.max(W,H);
+  if(f<1){const sm=pool('soft',Math.max(2,W*f|0),Math.max(2,H*f|0)),smx=sm.getContext('2d');smx.imageSmoothingQuality='high';smx.drawImage(el,sx,sy,cw,ch,0,0,sm.width,sm.height);Sx.drawImage(sm,0,0,W,H)}
+  else Sx.drawImage(el,sx,sy,cw,ch,0,0,W,H);
+  const f2=240/Math.max(W,H),bs=pool('blur2',Math.max(2,W*f2|0),Math.max(2,H*f2|0)),bsx=bs.getContext('2d');bsx.imageSmoothingQuality='high';bsx.drawImage(S,0,0,bs.width,bs.height);
+  const B=pool('tpB',W,H),Bx=B.getContext('2d');Bx.imageSmoothingQuality='high';Bx.drawImage(bs,0,0,W,H);
+  const sd=adjIn(Sx.getImageData(0,0,W,H).data,false),bd=adjIn(Bx.getImageData(0,0,W,H).data,false);
+  const c=pool('base',W,H),x=c.getContext('2d');
   if(!od||od.width!==W||od.height!==H)od=x.createImageData(W,H);
-  const o=od.data,L=lut(st,fade*.7),L0=L[0],L1=L[1],L2=L[2],sat=st.sat,cx=W/2,cy=H/2,ga=grain*24,bw=W>>1;
-  const fo=fx.video?(r()*W*32|0):0,bo=fx.video?(r()*bw*16|0):0,flick=fx.video?.98+r()*.04:1,vk=vig*.9;
+  const o=od.data,C=tpCurves(st,fade),C0=C[0],C1=C[1],C2=C[2],cx=W/2,cy=H/2,invR=1/Math.hypot(cx,cy),kd=.06,sc=1/(1+kd),ca=.0035;
+  const sat=st.sat*(1-fade*.3),ga=grain*.22*(st.iso>=400?1:.75),bw2=W>>1,fo=fx.video?(r()*W*32|0):0,bo=fx.video?(r()*bw2*16|0):0,o2=bw2*5+11,o3=bw2*9+23;
+  const lf=fx.video?(r()-.5)*.06:0,sh=st.sh,hi=st.hi,W1=W-1,H1=H-1;
   for(let y=0;y<H;y++){
-    const ny=(y-cy)/cy,row=y*W,brow=(y>>1)*bw+bo,frow=row+fo;
+    const dy=(y-cy),dyn=dy*invR,row=y*W,brow=(y>>1)*bw2+bo,frow=row+fo;
     for(let X=0;X<W;X++){
-      const nx=(X-cx)/cx,i=(row+X)*4;
-      let R=s[i],G=s[i+1],B=s[i+2];
-      const l=.299*R+.587*G+.114*B;
-      R=l+(R-l)*sat;G=l+(G-l)*sat;B=l+(B-l)*sat;
-      const dd=nx*nx*.75+ny*ny;let e=flick*(1-vk*Math.pow(dd,1.25)*.5);
-      if(flash)e*=1.55/(1+dd*1.7);
-      R*=e;G*=e;B*=e;
-      R=L0[R<0?0:R>255?255:R|0];G=L1[G<0?0:G>255?255:G|0];B=L2[B<0?0:B>255?255:B|0];
-      const ol=.3*R+.59*G+.11*B,w=1.1-Math.abs(ol-120)/200;
-      const n=(nBig[brow+(X>>1)]*.35+nFine[frow+X]*.75)*ga*w;
-      o[i]=R+n;o[i+1]=G+n;o[i+2]=B+n*1.05;o[i+3]=255;
+      const dx=X-cx,dxn=dx*invR,r2=dxn*dxn+dyn*dyn,fG=sc*(1+kd*r2),fR=fG*(1+ca),fB=fG*(1-ca);
+      let xr=cx+dx*fR,yr=cy+dy*fR,xg=cx+dx*fG,yg=cy+dy*fG,xb=cx+dx*fB,yb=cy+dy*fB;
+      xr=xr<0?0:xr>W1?W1:xr|0;yr=yr<0?0:yr>H1?H1:yr|0;xg=xg<0?0:xg>W1?W1:xg|0;yg=yg<0?0:yg>H1?H1:yg|0;xb=xb<0?0:xb>W1?W1:xb|0;yb=yb<0?0:yb>H1?H1:yb|0;
+      const iR=(yr*W+xr)*4,iG=(yg*W+xg)*4+1,iB=(yb*W+xb)*4+2;
+      const mx=r2*1.5>1?1:r2*1.5,mix=mx*mx*.8;
+      const Rv=sd[iR]+(bd[iR]-sd[iR])*mix,Gv=sd[iG]+(bd[iG]-sd[iG])*mix,Bv=sd[iB]+(bd[iB]-sd[iB])*mix;
+      let lx=ev+lf-vig*1.3*r2*Math.sqrt(Math.sqrt(r2));
+      if(flash)lx+=Math.log2(.33+1.9/(1+r2*3.2));
+      let xR,xG,xB;
+      if(bwm){const lin=SRGB2LIN[Rv|0]*.3+SRGB2LIN[Gv|0]*.55+SRGB2LIN[Bv|0]*.15;xR=xG=xB=Math.log2(Math.max(lin,.0004)/.18)}
+      else{xR=LOGE[Rv|0];xG=LOGE[Gv|0];xB=LOGE[Bv|0]}
+      const bi=brow+(X>>1),gs=ga*(1+Math.max(0,-(xG+lx))*.3),gm=(nBig[bi]*.55+nFine[frow+X]*.75)*gs,cg=bwm?0:gs*.3;
+      xR+=lx+gm+nBig[bi+o2]*cg;xG+=lx+gm;xB+=lx+gm+nBig[bi+o3]*cg;
+      let jR=(xR+10)*64|0,jG=(xG+10)*64|0,jB=(xB+10)*64|0;
+      jR=jR<0?0:jR>1023?1023:jR;jG=jG<0?0:jG>1023?1023:jG;jB=jB<0?0:jB>1023?1023:jB;
+      let yR=C0[jR],yG=C1[jG],yB=C2[jB];
+      const l=.2126*yR+.7152*yG+.0722*yB;
+      yR=l+(yR-l)*sat;yG=l+(yG-l)*sat;yB=l+(yB-l)*sat;
+      const lc=l<0?0:l>1?1:l,s2=(1-lc)*(1-lc),h2=lc*lc,i=(row+X)*4;
+      o[i]=(yR+sh[0]*s2+hi[0]*h2)*255;o[i+1]=(yG+sh[1]*s2+hi[1]*h2)*255;o[i+2]=(yB+sh[2]*s2+hi[2]*h2)*255;o[i+3]=255;
     }
   }
   x.putImageData(od,0,0);
-  glow(c,24,[255,120,60],.74,.28,.03);
+  glow(c,16,[255,236,210],.82,.3,.02);glow(c,32,[255,95,45],.72,.18,.05);
+  if(!fx.video)sharpen(c,.5);
   const la=leak*(fx.video?.3+.7*Math.max(0,Math.sin(t*.6+fx.ph))**2:1);
   if(la>.01){
     const ly=H*fx.ly,lx=fx.side<0?-W*.06:W*1.06,gr=x.createRadialGradient(lx,ly,0,lx,ly,Math.max(W,H)*fx.lr*.9);
@@ -442,9 +586,53 @@ function developTP(el,r,fx,t){
   if($('tdate').value!=='off'){
     const d=new Date(),p=n=>String(n).padStart(2,'0'),yy=$('tdate').value==='2002'?'02':p(d.getFullYear()%100);
     const fs=Math.round(Math.min(W,H)*.06);x.save();x.font=`${fs}px VT323,monospace`;x.textAlign='right';x.textBaseline='bottom';
-    x.shadowColor='rgba(255,80,20,.9)';x.shadowBlur=fs*.35;x.fillStyle='#ff6a2a';
-    x.fillText(`'${yy}  ${p(d.getMonth()+1)}  ${p(d.getDate())}`,W-fs*1.4,H-fs*.9);x.restore();
+    const dt=`'${yy}  ${p(d.getMonth()+1)}  ${p(d.getDate())}`;x.shadowColor='rgba(255,70,10,.95)';x.shadowBlur=fs*.4;x.fillStyle='#ff7a30';
+    x.fillText(dt,W-fs*1.4,H-fs*.9);x.shadowBlur=0;x.fillStyle='#ffb07a';x.globalAlpha=.55;x.fillText(dt,W-fs*1.4,H-fs*.9);x.restore();
   }
+  return c;
+}
+
+const GRM={
+  std:{sat:1.06,k:.12,lift:[0,0,0],gain:[255,255,255],sh:[0,0,0],hi:[0,0,0],gr:.1},
+  vivid:{sat:1.4,k:.3,lift:[0,0,0],gain:[255,255,255],sh:[0,0,0],hi:[0,0,0],gr:.1},
+  pos:{sat:1.16,k:.4,lift:[2,5,10],gain:[255,253,244],sh:[-.014,.006,.03],hi:[.02,.012,-.012],gr:.2},
+  neg:{sat:.84,k:-.12,lift:[14,18,21],gain:[248,244,234],sh:[-.012,.02,.022],hi:[.024,.014,-.006],gr:.35},
+  hibw:{mono:1,sat:0,k:1.3,lift:[0,0,0],gain:[255,255,255],sh:[0,0,0],hi:[0,0,0],gr:1.4,vig:.45,coarse:1},
+  mono:{mono:1,sat:0,k:.2,lift:[6,6,6],gain:[250,250,250],sh:[0,0,0],hi:[0,0,0],gr:.2},
+  bleach:{sat:.42,k:.6,lift:[4,4,6],gain:[252,252,250],sh:[0,0,.01],hi:[0,0,0],gr:.3},
+  retro:{sat:.66,k:-.05,lift:[34,26,12],gain:[242,228,192],sh:[.01,0,-.02],hi:[.02,.01,-.03],gr:.4,vig:.25},
+  cross:{sat:1.18,k:.3,kc:[.08,.22,-.35],lift:[0,12,28],gain:[246,255,190],sh:[-.01,.01,.03],hi:[.01,.03,-.03],gr:.25}
+};
+function grLut(m){
+  return[0,1,2].map(c=>{const a=new Uint8ClampedArray(256),k=m.kc?m.k+m.kc[c]:m.k;
+    for(let i=0;i<256;i++){let y=(i/255-.5)*(1+k)+.5;y=y<0?0:y>1?1:y;if(k>0){const ss=y*y*(3-2*y);y+=(ss-y)*Math.min(1,k)}a[i]=m.lift[c]+y*(m.gain[c]-m.lift[c])}
+    return a});
+}
+function developGR(el,r,fx,t){
+  const m=GRM[$('grm').value],gs=+$('grgrain').value/100,vs=+$('grvig').value/100,z=+$('grcrop').value;
+  noise();
+  const c=pool('base',W,H),x=c.getContext('2d'),[sx,sy,cw,ch]=cropBox(el,z);
+  x.setTransform(1,0,0,1,0,0);x.imageSmoothingQuality='high';x.drawImage(el,sx,sy,cw,ch,0,0,W,H);
+  const s=adjIn(x.getImageData(0,0,W,H).data,true);
+  if(!od||od.width!==W||od.height!==H)od=x.createImageData(W,H);
+  const o=od.data,L=grLut(m),L0=L[0],L1=L[1],L2=L[2],sat=m.sat,cx=W/2,cy=H/2,bw=W>>1;
+  const fo=fx.video?(r()*W*32|0):0,bo=fx.video?(r()*bw*16|0):0,ga=gs*m.gr*26,vk=Math.min(1,vs*.8+(m.vig||0)),co=m.coarse?1:0,mono=!!m.mono,sh=m.sh,hi=m.hi;
+  for(let y=0;y<H;y++){
+    const ny=(y-cy)/cy,row=y*W,brow=(y>>1)*bw+bo,frow=row+fo;
+    for(let X=0;X<W;X++){
+      const nx=(X-cx)/cx,i=(row+X)*4;
+      let R=s[i],G=s[i+1],B=s[i+2];
+      if(mono){const l=(.35*R+.55*G+.1*B)|0;R=G=B=l}
+      R=L0[R];G=L1[G];B=L2[B];
+      if(!mono){const l=.299*R+.587*G+.114*B;R=l+(R-l)*sat;G=l+(G-l)*sat;B=l+(B-l)*sat}
+      const l2=(.3*R+.59*G+.11*B)/255,lc=l2<0?0:l2>1?1:l2,s2=(1-lc)*(1-lc),h2=lc*lc;
+      R+=255*(sh[0]*s2+hi[0]*h2);G+=255*(sh[1]*s2+hi[1]*h2);B+=255*(sh[2]*s2+hi[2]*h2);
+      const dd=nx*nx*.7+ny*ny,e=1-vk*dd*.6;R*=e;G*=e;B*=e;
+      const n=(co?nBig[brow+(X>>1)]*1.1+nFine[frow+X]*.35:nBig[brow+(X>>1)]*.3+nFine[frow+X]*.8)*ga*(1.1-Math.abs(lc-.45));
+      o[i]=R+n;o[i+1]=G+n;o[i+2]=B+n;o[i+3]=255;
+    }
+  }
+  x.putImageData(od,0,0);
   return c;
 }
 
@@ -508,6 +696,7 @@ const even=n=>(n>>1)<<1;
 function frameSize(){
   if(camera()==='cp'){const b=Math.min(W,H)*.07;return $('lcd').value==='lcd'?[even(W+2*b),even(H+2*b)]:[W,H]}
   if(camera()==='tp'){const[px,py]=tpPads();return[even(W+2*px),even(H+2*py)]}
+  if(camera()==='gr')return[W,H];
   const mode=$('frame').value,u=Math.min(W,H);
   if(mode!=='strip')return[W,H];
   return[even(W+u*.42),even(H+H*.3)];
@@ -516,13 +705,14 @@ function frameSize(){
 function compose(img,n){
   if(camera()==='cp')return composeCP(img,n);
   if(camera()==='tp')return composeTP(img,n);
+  if(camera()==='gr')return img;
   const mode=$('frame').value,u=Math.min(W,H);
   if(mode==='none')return img;
-  if(mode==='gate'){
-    const c=pool('out',W,H),x=c.getContext('2d'),m=u*.016,rad=u*.06;
+  if(mode==='gate'||mode==='s8l'||mode==='s8p'){
+    const g8=mode!=='gate',c=pool('out',W,H),x=c.getContext('2d'),m=u*(g8?.022:.016),rad=u*(g8?.035:.06);
     x.fillStyle='#070504';x.fillRect(0,0,W,H);
     x.save();rr(x,m,m,W-2*m,H-2*m,rad);x.clip();x.drawImage(img,0,0);x.restore();
-    gateShadow(x,m,m,W-2*m,H-2*m,rad,u*.033);return c;
+    gateShadow(x,m,m,W-2*m,H-2*m,rad,u*(g8?.04:.033));return c;
   }
   const pl=u*.32,mY=H*.15,gap=H*.075,[FW,FH]=frameSize(),rad=u*.047;
   const c=pool('out',FW,FH),x=c.getContext('2d');
@@ -545,17 +735,19 @@ function compose(img,n){
 
 function view(which){out.hidden=which!=='img';live.hidden=which!=='live';res.hidden=which!=='res'}
 
+const jpegQ=()=>camera()==='cp'?{fine:.9,normal:.68,basic:.4}[$('jq').value]:.92;
 function show(c){
-  c.toBlob(b=>{lastBlob=b;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(b);out.src=outURL},'image/jpeg',camera()==='cp'?{fine:.9,normal:.68,basic:.4}[$('jq').value]:.92);
+  c.toBlob(b=>{lastBlob=b;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(b);out.src=outURL},'image/jpeg',jpegQ());
 }
 
 function render(){
+  if(mode==='shot'||vfOn)return;
   const el=mode==='video'?vid:src;
   if(!el||running)return;
   if(busy){again=true;return}
   busy=true;dev.textContent='Developing…';dev.classList.add('on');
   setTimeout(()=>{
-    try{show(compose(develop(el,rng(seed),makeFx(rng(seed+1),mode==='video'),0),({cp:37,tp:14}[camera()])||10+seed%27))}
+    try{show(compose(develop(el,rng(seed),makeFx(rng(seed+1),mode==='video'),0),frameNo()))}
     catch(e){console.error(e);$('hint').textContent='Something went wrong developing that. Try another file.'}
     busy=false;dev.classList.remove('on');
     if(again){again=false;render()}
@@ -565,28 +757,20 @@ function render(){
 function setOrig(){const c=crop(src);c.toBlob(b=>{if(origURL)URL.revokeObjectURL(origURL);origURL=URL.createObjectURL(b)},'image/jpeg',.9)}
 
 function ui(){
-  const v=mode==='video';
-  const go=$('go');
-  $('cmp').hidden=v;go.hidden=!v||running;$('stop').hidden=!running;
+  const v=mode==='video',sh=mode==='shot',go=$('go');
+  $('cmp').hidden=v||sh;go.hidden=!v||running;$('stop').hidden=!running;
   go.textContent=resBlob?'Develop again':'Develop video';go.classList.toggle('hot',!resBlob);
-  $('save').hidden=running||(v?!resBlob:false);
+  $('save').hidden=running||(v?!resBlob:sh?!lastBlob:false);
   $('save').textContent=v?'Save video':'Save photo';
   const cm=camera(),cp=cm!=='s8';
-  $('s8c').hidden=cm!=='s8';$('cpc').hidden=cm!=='cp';$('tpc').hidden=cm!=='tp';
-  $('tag').textContent={s8:'Super 8 home-movie film. Take or upload a photo or video.',cp:'A 2005 Nikon Coolpix S4 digital compact. Take or upload a photo or video.',tp:'A 2002 Olympus Trip 500 on 35mm film, straight back from the photo lab. Take or upload a photo or video.'}[cm];
+  $('s8c').hidden=cm!=='s8';$('cpc').hidden=cm!=='cp';$('tpc').hidden=cm!=='tp';$('grc').hidden=cm!=='gr';
+  $('tag').textContent={s8:'Super 8 home-movie film. Take or upload a photo or video.',cp:'A 2005 Nikon Coolpix S4 digital compact. Take or upload a photo or video.',tp:'A 2002 Olympus Trip 500 on 35mm film, straight back from the photo lab. Take or upload a photo or video.',gr:'A Ricoh GR III with its Image Control looks. Take or upload a photo or video.'}[cm];
   $('note').textContent=cm==='s8'?'Videos develop in real time at 18 frames a second, so a 30-second clip takes about 30 seconds. Changes to the sliders show up live while it runs.':'Videos develop in real time, so a 30-second clip takes about 30 seconds. Changes to the settings show up live while it runs.';
   const so=$('sound');for(const o of so.options)if(o.value==='proj'||o.value==='both')o.hidden=cp;
   if(cp&&(so.value==='proj'||so.value==='both'))so.value='orig';
   $('bar').hidden=!running;
 }
 
-function loadPhoto(f){
-  if(!f)return;stopRun();
-  const u=URL.createObjectURL(f),im=new Image();
-  im.onload=()=>{mode='photo';src=im;size(im,false);seed=(Math.random()*1e6)|0;resBlob=null;setOrig();view('img');ui();$('hint').textContent='Your photo, developed.';render()};
-  im.onerror=()=>{$('hint').textContent="Couldn't open that photo. Try a JPEG or PNG."};
-  im.src=u;
-}
 
 function loadVideo(f){
   if(!f)return;stopRun();
@@ -699,44 +883,393 @@ async function getDl(){
   return dl;
 }
 
+const CAMNAME={s8:'Super 8',cp:'Coolpix S4',tp:'Olympus Trip 500',gr:'Ricoh GR III'};
+const CTRL={s8:['grain','halo','age','leak','vig','frame'],cp:['flash','wb','isz','jq','dstamp','lcd','smear','cnoise','fringe','csat'],tp:['tfilm','tflash','tdate','tborder','tgrain','tvig','tleak','tfade'],gr:['grm','grcrop','grgrain','grvig']};
+const ADJIDS=['adjT','adjE','adjB','shake'];
+const hint=t=>{$('hint').textContent=t};
+const pad2=n=>String(n).padStart(2,'0');
+function fmtOut(id){const e=$(id),o=$('o-'+id);if(!e||!o)return;const v=+e.value;o.textContent=id==='adjE'?(v>0?'+':'')+(v/100).toFixed(1):(id==='adjT'||id==='adjB')&&v>0?'+'+v:String(v)}
+function setCamera(c){const r=$('c-'+c);if(!r||r.disabled)return false;r.checked=true;return true}
+function frameNo(n){const cm=camera();if(n==null)return({cp:37,tp:14}[cm])||10+seed%27;return cm==='cp'?Math.max(0,(roll?roll.size:36)-n):n}
+function fileImg(f){return new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u})}
+function blobImg(b){return new Promise(r=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{r(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=()=>r(null);im.src=u})}
+function armed(btn,label,fn){if(btn.dataset.arm){fn();return}const t=btn.textContent;btn.dataset.arm=1;btn.textContent=label;setTimeout(()=>{if(btn.isConnected&&btn.dataset.arm){delete btn.dataset.arm;btn.textContent=t}},3500)}
+
+function loadSource(el){mode='photo';src=el;size(el,false);seed=(Math.random()*1e6)|0;resBlob=null;setOrig();view('img');ui();hint('Your photo, developed.');render()}
+
+function developStill(el,n){
+  const sW=W,sH=H,sSeed=seed;
+  size(el,false);seed=(Math.random()*1e6)|0;
+  let p;
+  try{
+    const c=compose(develop(el,rng(seed),makeFx(rng(seed+1),false),0),frameNo(n));
+    const cc=mk(c.width,c.height);cc.getContext('2d').drawImage(c,0,0);
+    p=new Promise(r=>cc.toBlob(b=>r(b),'image/jpeg',jpegQ()));
+  }finally{W=sW;H=sH;seed=sSeed}
+  return p;
+}
+
+/* ---------- saving ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function makeZip(files){
+  const parts=[],cent=[],enc=new TextEncoder();let off=0;
+  for(const f of files){
+    const data=new Uint8Array(await f.arrayBuffer()),name=enc.encode(f.name),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);
+    parts.push(h.buffer,name,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(14,0x21,true);
+    c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+    cent.push(c.buffer,name);
+    off+=30+name.length+data.length;
+  }
+  let cs=0;for(const b of cent)cs+=b.byteLength;
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cent,e.buffer],{type:'application/zip'});
+}
+async function deliver(files,zipName,isImg){
+  const framed=window.top!==window.self;
+  if(!framed&&navigator.canShare){let ok=false;try{ok=navigator.canShare({files})}catch(e){}
+    if(ok){try{await navigator.share({files});hint('Saved.');return}catch(e){if(e&&e.name==='AbortError')return}}}
+  const data=files.length===1?files[0]:await makeZip(files),name=files.length===1?files[0].name:zipName;
+  if(framed){
+    if(!dl)await getDl();
+    if(!dl){hint(isImg?'Saving isn\'t available in this view. Press and hold the photo and choose Save to Photos, or open the shared link in Safari.':'Saving isn\'t available in this view. Open the shared link in Safari or Chrome to save.');return}
+    try{await dl.save({filename:name,data});hint('Saved.')}
+    catch(e){const c=e&&e.code;if(c==='declined')return;hint(c==='rate_limited'?'One moment, then try again.':c==='host_unavailable'?'This app can\'t save files. Open the shared link in a browser to save.':'Saving isn\'t available here.')}
+    return;
+  }
+  const a=document.createElement('a'),u=URL.createObjectURL(data);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);hint('Downloaded. Check your Downloads folder.');
+}
 async function save(){
   const v=mode==='video',data=v?resBlob:lastBlob;if(!data)return;
-  const framed=window.top!==window.self;
-  const cm=camera(),name=v?({cp:'coolpix-movie',tp:'trip500-film'}[cm]||'super8-film')+'.'+resExt:({cp:'DSCN0037',tp:'trip500-photo'}[cm]||'super8-photo')+'.jpg';
-  if(!dl&&framed){$('hint').textContent='Preparing to save…';await getDl()}
-  if(dl){
-    try{await dl.save({filename:name,data});$('hint').textContent='Saved.'}
-    catch(e){
-      const c=e&&e.code;
-      if(c==='declined')return;
-      if(c==='rate_limited'){$('hint').textContent='One moment, then try Save again.';return}
-      if(c==='host_unavailable'){$('hint').textContent='This app can\'t save files. Open the page in a browser or on a computer to save.';return}
-      $('hint').textContent=v?'Saving isn\'t available here.':'Saving isn\'t available here. Press and hold the photo to save it instead.';
+  const pre={s8:'super8',cp:'coolpix',tp:'trip500',gr:'gr3'}[camera()];
+  const name=v?`${pre}-film.${resExt}`:mode==='shot'?shotName:`${pre}-photo.jpg`;
+  const type=v?(resExt==='mp4'?'video/mp4':'video/webm'):'image/jpeg';
+  await deliver([new File([data],name,{type})],name,!v);
+}
+
+/* ---------- gallery, batch, contact sheet ---------- */
+let gal=[],galKind='',galSub='',galURLs=[],shotName='photo.jpg',batch=null;
+function openShot(blob,name,msg){
+  if(running)return;
+  mode='shot';lastBlob=blob;shotName=name;
+  if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(blob);out.src=outURL;view('img');ui();
+  if(msg)hint(msg);
+  out.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function showGallery(items,kind,title,sub){
+  galURLs.forEach(u=>URL.revokeObjectURL(u));galURLs=[];gal=items;galKind=kind;galSub=sub||'';
+  $('galt').textContent=title;$('galredo').hidden=kind!=='batch';
+  const g=$('grid');g.textContent='';
+  for(const it of items){
+    const u=URL.createObjectURL(it.blob);galURLs.push(u);
+    const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Open shot '+it.n);
+    const im=document.createElement('img');im.src=u;im.alt='';im.loading='lazy';
+    const sp=document.createElement('span');sp.textContent=it.n;
+    b.append(im,sp);
+    b.addEventListener('click',()=>openShot(it.blob,`${kind==='roll'?'roll':'photo'}-${pad2(it.n)}.jpg`,`Shot ${it.n}. Tap Save photo to keep it.`));
+    g.append(b);
+  }
+  $('gal').hidden=!items.length;
+}
+async function saveAll(){
+  if(!gal.length)return;
+  const pre=galKind==='roll'?'roll':'photo';
+  await deliver(gal.map(it=>new File([it.blob],`${pre}-${pad2(it.n)}.jpg`,{type:'image/jpeg'})),"tutis-camera-roll.zip");
+}
+async function contactSheet(){
+  if(!gal.length)return;hint('Making the contact sheet…');
+  const imgs=await Promise.all(gal.map(it=>blobImg(it.blob)));
+  const n=imgs.length,cols=n<=4?2:n<=9?3:n<=16?4:6,rows=Math.ceil(n/cols),cw=420,chh=280,gap=26,pd=50,head=130;
+  const Wc=pd*2+cols*cw+(cols-1)*gap,Hc=head+pd+rows*(chh+gap+30);
+  const c=mk(Wc,Hc),x=c.getContext('2d');
+  x.fillStyle='#0d0a08';x.fillRect(0,0,Wc,Hc);
+  x.fillStyle='#f2e6d0';x.font='800 64px "Big Shoulders Display",Impact,sans-serif';x.fillText("Tuti's Camera Roll",pd,pd+50);
+  x.fillStyle='#c9b294';x.font='24px "Work Sans",sans-serif';x.fillText(`${galSub?galSub+' · ':''}${n} shots · ${new Date().toLocaleDateString()}`,pd,pd+88);
+  imgs.forEach((im,i)=>{
+    const col=i%cols,row=i/cols|0,X=pd+col*(cw+gap),Y=head+pd*.4+row*(chh+gap+30);
+    x.fillStyle='#000';x.fillRect(X,Y,cw,chh);
+    if(im){const s=Math.min(cw/im.width,chh/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,X+(cw-w)/2,Y+(chh-h)/2,w,h)}
+    x.fillStyle='#e2a048';x.font='26px VT323,monospace';x.fillText('▸ '+gal[i].n,X,Y+chh+26);
+  });
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+  if(blob)openShot(blob,'contact-sheet.jpg','Contact sheet ready. Tap Save photo to keep it.');
+}
+async function loadBatch(files){
+  const imgs=[];
+  for(let i=0;i<files.length;i++){hint(`Opening ${i+1} of ${files.length}…`);const im=await fileImg(files[i]);if(im)imgs.push(im)}
+  if(!imgs.length){hint("Couldn't open those photos. Try JPEG or PNG.");return}
+  batch={imgs};await developBatch();
+}
+async function developBatch(){
+  if(!batch||running)return;
+  const items=[],N=batch.imgs.length;
+  dev.classList.add('on');
+  for(let i=0;i<N;i++){dev.textContent=`Developing ${i+1} of ${N}`;hint(`Developing ${i+1} of ${N}…`);await new Promise(r=>setTimeout(r,30));const b=await developStill(batch.imgs[i],i+1);if(b)items.push({n:i+1,blob:b})}
+  dev.classList.remove('on');dev.textContent='Developing…';
+  if(!items.length){hint('Something went wrong developing those photos.');return}
+  showGallery(items,'batch',`${items.length} photos · ${CAMNAME[camera()]}`,CAMNAME[camera()]);
+  openShot(items[0].blob,'photo-01.jpg',`Developed ${items.length} photos with the same look. Tap any to view it, or Save all.`);
+}
+async function onPhotos(list){
+  const files=[...(list||[])].filter(Boolean);
+  if(!files.length||running)return;
+  if(roll&&roll.state==='shooting'){
+    for(const f of files){
+      if(!roll||roll.state!=='shooting'){hint('The roll is full and has gone to the lab.');break}
+      const im=await fileImg(f);if(im)await addToRoll(im,false);
     }
     return;
   }
-  if(framed){$('hint').textContent=v?'Saving isn\'t available in this view. Open the page in Safari or Chrome to save.':'Press and hold the photo and choose Save to Photos.';return}
-  const type=v?(resExt==='mp4'?'video/mp4':'video/webm'):'image/jpeg',file=new File([data],name,{type});
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});$('hint').textContent='Saved.';return}}
-  catch(e){if(e&&e.name==='AbortError')return}
-  const a=document.createElement('a'),u=URL.createObjectURL(file);
-  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(u),60000);
-  $('hint').textContent='Downloaded. Check your Downloads folder.';
+  if(files.length>1){await loadBatch(files);return}
+  const im=await fileImg(files[0]);
+  if(!im){hint("Couldn't open that photo. Try a JPEG or PNG.");return}
+  loadSource(im);
 }
 
-$('cam').addEventListener('change',e=>{loadPhoto(e.target.files[0]);e.target.value=''});
-$('pick').addEventListener('change',e=>{loadPhoto(e.target.files[0]);e.target.value=''});
-$('vcam').addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''});
+/* ---------- film roll ---------- */
+let roll=null,dbp=null;const RKEY='tuti-roll',mem=[];
+function rollLoad(){try{const r=JSON.parse(localStorage.getItem(RKEY)||'null');roll=r&&r.id?r:null}catch(e){roll=null}}
+function rollSave(){try{roll?localStorage.setItem(RKEY,JSON.stringify(roll)):localStorage.removeItem(RKEY)}catch(e){}}
+function idb(){
+  if(dbp)return dbp;
+  dbp=new Promise(res=>{try{const q=indexedDB.open('tutis-camera-roll',1);q.onupgradeneeded=()=>q.result.createObjectStore('shots',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)}catch(e){res(null)}});
+  return dbp;
+}
+async function putShot(s){
+  const d=await idb();if(!d){mem.push(s);return}
+  await new Promise(r=>{try{const t=d.transaction('shots','readwrite');t.objectStore('shots').put(s);t.oncomplete=r;t.onerror=()=>{mem.push(s);r()};t.onabort=()=>{mem.push(s);r()}}catch(e){mem.push(s);r()}});
+}
+async function getShots(rid){
+  let a=mem.filter(s=>s.roll===rid);const d=await idb();
+  if(d)a=a.concat(await new Promise(r=>{const out=[];try{const q=d.transaction('shots','readonly').objectStore('shots').openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(c.value.roll===rid)out.push(c.value);c.continue()}else r(out)};q.onerror=()=>r(out)}catch(e){r(out)}}));
+  const seen=new Set();return a.filter(s=>s.blob&&!seen.has(s.id)&&seen.add(s.id)).sort((x,y)=>x.n-y.n);
+}
+async function clearShots(rid){
+  for(let i=mem.length-1;i>=0;i--)if(mem[i].roll===rid)mem.splice(i,1);
+  const d=await idb();if(!d)return;
+  await new Promise(r=>{try{const t=d.transaction('shots','readwrite'),q=t.objectStore('shots').openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(c.value.roll===rid)c.delete();c.continue()}};t.oncomplete=r;t.onerror=r;t.onabort=r}catch(e){r()}});
+}
+function nextMorning(){const d=new Date();d.setHours(8,0,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime()}
+function when(ts){
+  const d=new Date(ts),t=new Date(),tm=new Date();tm.setDate(t.getDate()+1);
+  const day=d.toDateString()===t.toDateString()?'today':d.toDateString()===tm.toDateString()?'tomorrow':d.toLocaleDateString(undefined,{weekday:'long'});
+  return `${day} at ${d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;
+}
+function loadFilm(){
+  if(roll||running)return;
+  const n=+($('rsize')&&$('rsize').value)||24;
+  roll={id:'r'+Date.now().toString(36),camera:camera(),size:n,shots:0,state:'shooting'};
+  rollSave();rollUI();ui();
+  hint(`Loaded a ${n}-exposure roll in the ${CAMNAME[roll.camera]}. Shoot away: you'll see your photos when the roll comes back from the lab.`);
+}
+function sendToLab(){
+  if(!roll||roll.state!=='shooting'||!roll.shots)return;
+  roll.state='lab';roll.readyAt=nextMorning();rollSave();rollUI();ui();
+  hint(`Your roll is at the lab. It'll be ready ${when(roll.readyAt)}.`);
+}
+async function rollReady(){
+  if(!roll)return;
+  const shots=await getShots(roll.id);
+  if(!shots.length){hint("This roll's photos aren't on this device any more. The browser may have cleared them.");return}
+  showGallery(shots,'roll',`Your roll · ${shots.length} shots`,CAMNAME[roll.camera]);
+  openShot(shots[0].blob,'roll-01.jpg','Your roll is back from the lab! Tap any shot to view it, or Save all.');
+}
+function rollCheck(){if(roll&&roll.state==='lab'&&Date.now()>=roll.readyAt){roll.state='ready';rollSave();rollUI();ui();rollReady()}}
+async function newRoll(){
+  const old=roll;roll=null;rollSave();
+  if(old)await clearShots(old.id);
+  if(galKind==='roll'){$('gal').hidden=true;gal=[]}
+  rollUI();ui();hint('Roll cleared.');
+}
+async function exposedCard(n,size){
+  const c=mk(1200,800),x=c.getContext('2d');
+  x.fillStyle='#120b08';x.fillRect(0,0,1200,800);x.textAlign='center';
+  x.fillStyle='#e2a048';x.font='72px VT323,monospace';x.fillText(`EXPOSURE ${n} / ${size}`,600,380);
+  x.fillStyle='#c9b294';x.font='30px "Work Sans",sans-serif';x.fillText(n>=size?'Roll finished. It has gone to the lab.':'Hidden until the roll is developed',600,445);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+}
+async function addToRoll(el,fromVf){
+  if(!roll||roll.state!=='shooting')return;
+  const n=++roll.shots,size=roll.size,id=roll.id;rollSave();
+  const blob=await developStill(el,n);
+  if(!blob){roll.shots--;rollSave();hint('That shot could not be saved. Try again.');return}
+  await putShot({id:id+'-'+n,roll:id,n,blob});
+  if(roll&&roll.id===id&&roll.shots>=size)sendToLab();
+  rollUI();
+  if(!fromVf){
+    mode='shot';lastBlob=null;
+    const card=await exposedCard(n,size);
+    if(card){if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(card);out.src=outURL}
+    view('img');
+  }
+  ui();
+  hint(n>=size?`That was the last shot. The roll has gone to the lab and will be ready ${when(roll.readyAt)}.`:`Shot ${n} is on the roll, ${size-n} left. You'll see it when the roll is developed.`);
+}
+function rollUI(){
+  const b=$('rollc');b.textContent='';
+  const h=document.createElement('h2');h.style.margin='0';h.textContent='Film roll';
+  const p=document.createElement('p');b.append(h,p);
+  const acts=document.createElement('div');acts.className='acts';
+  const btn=(t,fn,hot)=>{const e=document.createElement('button');e.type='button';e.className='pill'+(hot?' hot':'');e.textContent=t;e.addEventListener('click',()=>fn(e));acts.append(e);return e};
+  if(!roll){
+    p.textContent='Load a roll and shoot without looking. Your photos stay hidden until the roll comes back from the lab at 8am the next morning.';
+    const s=document.createElement('select');s.id='rsize';s.setAttribute('aria-label','Roll length');
+    for(const n of[12,24,36]){const o=document.createElement('option');o.value=n;o.textContent=n+' exposures';if(n===24)o.selected=true;s.append(o)}
+    acts.append(s);btn('Load film',loadFilm,true);
+  }else if(roll.state==='shooting'){
+    p.textContent=`${CAMNAME[roll.camera]} · ${roll.shots} of ${roll.size} taken. Every photo you take or upload now goes on the roll.`;
+    const d=document.createElement('div');d.className='dots';
+    for(let i=0;i<roll.size;i++){const e=document.createElement('i');if(i<roll.shots)e.className='on';d.append(e)}
+    b.append(d);
+    if(roll.shots)btn('Send to the lab',sendToLab,true);
+    btn('Unload roll',e=>armed(e,'Tap again to throw it away',newRoll));
+  }else if(roll.state==='lab'){
+    p.textContent=`At the lab: ${roll.shots} shots from the ${CAMNAME[roll.camera]}. Ready ${when(roll.readyAt)}.`;
+    btn('Pick up now',e=>armed(e,'Tap again to skip the wait',()=>{roll.readyAt=Date.now();rollCheck()}));
+  }else{
+    p.textContent=`Your ${CAMNAME[roll.camera]} roll is developed: ${roll.shots} shots. Save the ones you love before starting a new roll.`;
+    btn('View roll',rollReady,true);
+    btn('New roll',e=>armed(e,'Tap again: this deletes the roll',newRoll));
+  }
+  b.append(acts);
+  const lock=!!roll&&roll.state==='shooting';
+  document.querySelectorAll('[name=camera]').forEach(r=>{r.disabled=lock&&r.value!==roll.camera});
+}
+
+/* ---------- live viewfinder ---------- */
+let vfOn=false,vfStream=null,vfVideo=null,vfFacing='environment',vfLast=0,vfN=0,vfFx=null,vfBusy=false;
+const vfDenied=()=>window.top!==window.self?'The live viewfinder works on the shared link (williamchadfisher.github.io/super8), not inside Claude.':'Camera access was blocked. Allow camera access for this site in your browser settings, then try again.';
+function sizeLive(el){size(el,true);const m=Math.max(W,H);if(m>720){const f=720/m;W=even(W*f);H=even(H*f)}}
+async function vfStart(){
+  vfStop();
+  vfStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:vfFacing},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  vfVideo.srcObject=vfStream;
+  try{await vfVideo.play()}catch(e){}
+  if(!vfVideo.videoWidth)await new Promise(r=>{vfVideo.onloadedmetadata=r;setTimeout(r,2500)});
+}
+function vfStop(){if(vfStream){vfStream.getTracks().forEach(t=>t.stop());vfStream=null}}
+function vfInfo(){$('vfmsg').textContent=CAMNAME[camera()];$('vfcount').textContent=roll&&roll.state==='shooting'?`${roll.size-roll.shots} left`:''}
+async function vfOpen(){
+  if(running||vfOn)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hint(window.top!==window.self?vfDenied():"This browser can't open the camera.");return}
+  if(!vfVideo){vfVideo=document.createElement('video');vfVideo.playsInline=true;vfVideo.muted=true;vfVideo.setAttribute('playsinline','');vfVideo.setAttribute('muted','')}
+  try{await vfStart()}catch(e){vfStop();hint(vfDenied());return}
+  vfOn=true;vfFx=makeFx(rng(seed+5),true);vfFx.live=true;$('vf').hidden=false;document.body.style.overflow='hidden';vfInfo();
+  requestAnimationFrame(vfTick);
+}
+function vfClose(){
+  if(!vfOn)return;
+  vfOn=false;vfStop();$('vf').hidden=true;document.body.style.overflow='';
+  resize();ui();
+}
+function vfTick(now){
+  if(!vfOn)return;
+  if(now-vfLast>=60&&vfVideo.videoWidth&&!vfBusy){
+    vfLast=now;vfN++;
+    try{
+      sizeLive(vfVideo);
+      const img=compose(develop(vfVideo,rng(seed+vfN*31),vfFx,now/1000),frameNo(roll&&roll.state==='shooting'?roll.shots+1:null));
+      const c=$('vfc');if(c.width!==img.width||c.height!==img.height){c.width=img.width;c.height=img.height}
+      c.getContext('2d').drawImage(img,0,0);
+    }catch(e){console.error(e)}
+  }
+  requestAnimationFrame(vfTick);
+}
+async function vfShoot(){
+  if(!vfOn||!vfVideo.videoWidth||vfBusy)return;
+  vfBusy=true;
+  try{
+    const c=mk(vfVideo.videoWidth,vfVideo.videoHeight);c.getContext('2d').drawImage(vfVideo,0,0);
+    const f=$('vfflash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+    if(roll&&roll.state==='shooting'){
+      await addToRoll(c,true);vfInfo();
+      if(!roll||roll.state!=='shooting'){$('vfmsg').textContent='Roll finished';setTimeout(vfClose,1200)}
+    }else{vfClose();loadSource(c)}
+  }finally{vfBusy=false}
+}
+async function vfFlip(){vfFacing=vfFacing==='environment'?'user':'environment';try{await vfStart()}catch(e){hint('Could not switch cameras.');vfClose()}}
+
+/* ---------- presets ---------- */
+const PKEY='tuti-presets';
+function pLoad(){try{const a=JSON.parse(localStorage.getItem(PKEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function pStore(a){try{localStorage.setItem(PKEY,JSON.stringify(a));return true}catch(e){return false}}
+function capturePreset(name){
+  const cm=camera(),controls={};
+  for(const id of[...CTRL[cm],...ADJIDS])controls[id]=$(id).value;
+  if(cm==='s8')controls.stock=document.querySelector('[name=stock]:checked').value;
+  return{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,camera:cm,controls,created:new Date().toISOString()};
+}
+function applyPreset(p){
+  if(!p||!CTRL[p.camera])return;
+  if(camera()!==p.camera&&!setCamera(p.camera)){hint(`That preset is for the ${CAMNAME[p.camera]}. Finish or unload the current roll first.`);return}
+  for(const[id,val]of Object.entries(p.controls||{})){
+    if(id==='stock'){const r=[...document.querySelectorAll('[name=stock]')].find(e=>e.value===String(val));if(r)r.checked=true;continue}
+    if(!CTRL[p.camera].includes(id)&&!ADJIDS.includes(id))continue;
+    const e=$(id);if(!e)continue;
+    if(e.tagName==='SELECT'){if([...e.options].some(o=>o.value===String(val)))e.value=String(val)}
+    else e.value=String(val);
+    fmtOut(id);
+  }
+  resize();ui();upd();hint(`Preset “${p.name}” applied.`);
+}
+function renderPresets(){
+  const list=pLoad(),box=$('plist');box.textContent='';
+  if(!list.length){const p=document.createElement('p');p.className='note';p.textContent='No presets yet. Set up a look you love, name it and save it.';box.append(p);return}
+  for(const p of list){
+    const w=document.createElement('span');w.className='pchip';
+    const b=document.createElement('button');b.type='button';b.textContent=`${p.name} · ${CAMNAME[p.camera]||''}`;b.addEventListener('click',()=>applyPreset(p));
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','Delete preset '+p.name);
+    x.addEventListener('click',()=>armed(x,'Delete?',()=>{pStore(pLoad().filter(q=>q.id!==p.id));renderPresets();hint(`Deleted “${p.name}”.`)}));
+    w.append(b,x);box.append(w);
+  }
+}
+function savePreset(){
+  const n=$('pname').value.trim().slice(0,40);
+  if(!n){hint('Give the preset a name first.');$('pname').focus();return}
+  const list=pLoad(),cm=camera(),i=list.findIndex(q=>q.name.toLowerCase()===n.toLowerCase()&&q.camera===cm),p=capturePreset(n);
+  if(i>=0){p.id=list[i].id;p.created=list[i].created;list[i]=p}else list.push(p);
+  if(!pStore(list)){hint("Couldn't save presets in this browser.");return}
+  $('pname').value='';renderPresets();hint(i>=0?`Updated “${n}”.`:`Saved “${n}”. Tap it any time to bring the look back.`);
+}
+async function exportPresets(){
+  const list=pLoad();if(!list.length){hint('No presets to export yet.');return}
+  const json=JSON.stringify({app:'tutis-camera-roll',kind:'presets',version:1,exported:new Date().toISOString(),presets:list},null,2);
+  await deliver([new File([json],'tutis-presets.json',{type:'application/json'})],'tutis-presets.json',false);
+}
+async function importPresets(f){
+  if(!f)return;
+  try{
+    const j=JSON.parse(await f.text()),inc=Array.isArray(j)?j:j&&j.presets;if(!Array.isArray(inc))throw 0;
+    const list=pLoad();let n=0;
+    for(const p of inc){
+      if(!p||typeof p.name!=='string'||!CTRL[p.camera]||!p.controls||typeof p.controls!=='object')continue;
+      const q={id:String(p.id||Date.now().toString(36)+n),name:p.name.slice(0,40),camera:p.camera,controls:p.controls,created:typeof p.created==='string'?p.created:new Date().toISOString()};
+      const i=list.findIndex(z=>z.id===q.id);if(i>=0)list[i]=q;else list.push(q);n++;
+    }
+    pStore(list);renderPresets();hint(n?`Imported ${n} preset${n>1?'s':''}.`:'No presets found in that file.');
+  }catch(e){hint("That file isn't a presets file.")}
+}
+
+$('cam').addEventListener('change',e=>{onPhotos(e.target.files);e.target.value=''});
+$('pick').addEventListener('change',e=>{onPhotos(e.target.files);e.target.value=''});
+$('vcam').addEventListener('change',e=>{if(roll&&roll.state==='shooting')hint('Videos don\'t go on the film roll. Developing it as a normal video.');loadVideo(e.target.files[0]);e.target.value=''});
 $('vpick').addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''});
-for(const id of['grain','halo','age','leak','vig','cnoise','fringe','csat','tgrain','tvig','tleak','tfade'])$(id).addEventListener('input',e=>{$('o-'+id).textContent=e.target.value;render()});
-document.querySelectorAll('[name=stock]').forEach(e=>e.addEventListener('change',render));
 const reView=()=>{if(mode==='video'&&!running&&resBlob)view('img')};
-$('frame').addEventListener('change',()=>{reView();render()});
-for(const id of['flash','wb','jq','dstamp','lcd','smear','tfilm','tflash','tdate','tborder'])$(id).addEventListener('change',()=>{reView();render()});
-$('isz').addEventListener('change',()=>{reView();resize();render()});
-document.querySelectorAll('[name=camera]').forEach(e=>e.addEventListener('change',()=>{if(running)return;reView();resize();ui();render()}));
-$('roll').addEventListener('click',()=>{seed=(Math.random()*1e6)|0;if(mode==='video'&&!running)view('img');render()});
+function upd(){if(mode==='shot'&&src){mode='photo';setOrig();view('img');ui()}reView();render()}
+for(const id of['grain','halo','age','leak','vig','cnoise','fringe','csat','tgrain','tvig','tleak','tfade','grgrain','grvig','adjT','adjE','adjB','shake'])$(id).addEventListener('input',()=>{fmtOut(id);upd()});
+document.querySelectorAll('[name=stock]').forEach(e=>e.addEventListener('change',upd));
+$('frame').addEventListener('change',()=>{resize();upd()});
+for(const id of['flash','wb','jq','dstamp','lcd','smear','tfilm','tflash','tdate','tborder','grm','grcrop'])$(id).addEventListener('change',upd);
+$('isz').addEventListener('change',()=>{resize();upd()});
+document.querySelectorAll('[name=camera]').forEach(e=>e.addEventListener('change',()=>{if(running)return;resize();ui();upd()}));
+$('adjR').addEventListener('click',()=>{for(const id of ADJIDS){$(id).value=0;fmtOut(id)}upd()});
+$('roll').addEventListener('click',()=>{seed=(Math.random()*1e6)|0;upd()});
 $('go').addEventListener('click',runVideo);
 $('stop').addEventListener('click',stopRun);
 $('save').addEventListener('click',save);
@@ -744,11 +1277,30 @@ const cmp=$('cmp');
 const on=e=>{e.preventDefault();if(origURL)out.src=origURL},off=()=>{if(outURL)out.src=outURL};
 cmp.addEventListener('pointerdown',on);for(const t of['pointerup','pointerleave','pointercancel'])cmp.addEventListener(t,off);
 cmp.addEventListener('contextmenu',e=>e.preventDefault());
+$('vfopen').addEventListener('click',vfOpen);
+$('vfx').addEventListener('click',vfClose);
+$('vfflip').addEventListener('click',vfFlip);
+$('shutter').addEventListener('click',vfShoot);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&vfOn)vfClose()});
+$('galclose').addEventListener('click',()=>{$('gal').hidden=true;if(galKind==='batch')batch=null});
+$('galsave').addEventListener('click',saveAll);
+$('galsheet').addEventListener('click',contactSheet);
+$('galredo').addEventListener('click',developBatch);
+$('psave').addEventListener('click',savePreset);
+$('pname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();savePreset()}});
+$('pexp').addEventListener('click',exportPresets);
+$('pimp').addEventListener('change',e=>{importPresets(e.target.files[0]);e.target.value=''});
 
-src=sample();setOrig();view('img');ui();render();
+rollLoad();
+if(roll&&roll.state==='shooting')$('c-'+roll.camera).checked=true;
+src=sample();size(src,false);setOrig();view('img');
+for(const id of ADJIDS)fmtOut(id);
+rollUI();renderPresets();ui();render();
+rollCheck();setInterval(rollCheck,30000);
 getDl().then(ui);
-document.fonts?.load('20px VT323').then(()=>render()).catch(()=>{});
+document.fonts?.load('20px VT323').then(()=>{if(mode==='photo')render()}).catch(()=>{});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if('serviceWorker' in navigator&&window.top===window.self&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
