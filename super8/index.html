@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Super 8 filter</title>
-<meta name="claude:search" content="A Super 8 film filter for photos and videos. Take or upload a photo or video and it comes back looking like home-movie film, with grain, halation, warm faded colour, vignette, gate weave, flicker, dust, light leaks and a film-strip border with sprocket holes. Videos are developed at 18 frames per second with optional projector sound, then saved. Like a vintage film camera app or retro video filter.">
+<title>Tut's Camera Roll</title>
+<meta name="claude:search" content="Tut's Camera Roll is a retro camera filter for photos and videos. Take or upload a photo or video and choose a camera look: Super 8 home-movie film, a 2005 Coolpix S4 digital compact, or an Olympus Trip 500 35mm film point-and-shoot. Adjust grain, colour, flash, date stamps and borders, then save the result. Like a vintage camera app or film filter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +40,7 @@ figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-betwee
 </style>
 <main>
 <header>
-  <h1 id="h1">Super 8</h1>
+  <h1 id="h1">Tut's Camera Roll</h1>
   <p id="tag">Take or upload a photo or video. It comes back looking like home-movie film.</p>
 </header>
 
@@ -102,6 +102,7 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
     <div class="stocks">
       <label><input type="radio" name="camera" id="c-s8" value="s8" checked><i style="background:linear-gradient(135deg,#f2a640,#5a2a14)"></i>Super 8 film</label>
       <label><input type="radio" name="camera" id="c-cp" value="cp"><i style="background:linear-gradient(135deg,#e3e7ec,#5f6a77)"></i>Coolpix S4</label>
+      <label><input type="radio" name="camera" id="c-tp" value="tp"><i style="background:linear-gradient(135deg,#efe0bb,#9a8358)"></i>Olympus Trip 500</label>
     </div>
   </div>
 
@@ -152,6 +153,21 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
   </div>
   </div>
 
+  <div id="tpc" class="grp" hidden>
+  <div class="two">
+    <div><h2>Film</h2><select id="tfilm"><option value="gold">Everyday 200</option><option value="portra">Portrait 400</option><option value="ultra">Ultra 400</option><option value="bw">Black &amp; white 400</option></select></div>
+    <div><h2>Flash</h2><select id="tflash"><option value="off">Off</option><option value="on">On</option></select></div>
+    <div><h2>Date stamp</h2><select id="tdate"><option value="off">Off</option><option value="today">Today</option><option value="2002">Today, in 2002</option></select></div>
+    <div><h2>Border</h2><select id="tborder"><option value="print">Photo print</option><option value="neg">Negative scan</option><option value="none">None</option></select></div>
+  </div>
+  <div class="sl">
+    <label for="tgrain">Grain<input type="range" id="tgrain" min="0" max="100" value="45"><output id="o-tgrain">45</output></label>
+    <label for="tvig">Vignette<input type="range" id="tvig" min="0" max="100" value="60"><output id="o-tvig">60</output></label>
+    <label for="tleak">Light leak<input type="range" id="tleak" min="0" max="100" value="15"><output id="o-tleak">15</output></label>
+    <label for="tfade">Fade<input type="range" id="tfade" min="0" max="100" value="30"><output id="o-tfade">30</output></label>
+  </div>
+  </div>
+
   <div class="two">
     <div><h2>Video sound</h2>
       <select id="sound">
@@ -188,11 +204,12 @@ function pool(k,w,h){let c=P[k];if(!c)c=P[k]=document.createElement('canvas');if
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const dims=el=>[el.videoWidth||el.naturalWidth||el.width,el.videoHeight||el.naturalHeight||el.height];
 const camera=()=>document.querySelector('[name=camera]:checked').value;
-const fps=()=>camera()==='cp'?15:18;
+const fps=()=>({cp:15,tp:24}[camera()]||18);
 function size(el,video){
   const[sw,sh]=dims(el);let long=video?960:1440;
   if(camera()==='cp')long=video?640:{'6m':2816,'2m':1600,vga:640}[$('isz').value];
-  const short=Math.round(long*.75);[W,H]=sh>sw*1.05?[short,long]:[long,short];
+  if(camera()==='tp')long=video?960:1800;
+  const short=Math.round(long*(camera()==='tp'?2/3:.75));[W,H]=sh>sw*1.05?[short,long]:[long,short];
 }
 function resize(){const el=mode==='video'?vid:src;if(!el)return;size(el,mode==='video');if(mode==='photo')setOrig()}
 
@@ -264,7 +281,7 @@ function glow(c,div,col,thr,alpha,grow){
 
 function makeFx(r,video){return{video,side:r()<.5?-1:1,ly:.15+r()*.7,lr:.35+r()*.25,ph:r()*6.28,scr:Array.from({length:4},()=>({x:r(),a:r()}))}}
 
-function develop(el,r,fx,t){return camera()==='cp'?developCP(el,r,fx,t):developS8(el,r,fx,t)}
+function develop(el,r,fx,t){const c=camera();return c==='cp'?developCP(el,r,fx,t):c==='tp'?developTP(el,r,fx,t):developS8(el,r,fx,t)}
 
 function developS8(el,r,fx,t){
   const v=id=>+$(id).value/100;
@@ -369,6 +386,89 @@ function developCP(el,r,fx,t){
   return c;
 }
 
+const TFILMS={
+  gold:{lift:[22,15,9],gain:[252,238,212],con:1.15,sat:1.12},
+  portra:{lift:[26,21,18],gain:[247,238,226],con:.98,sat:.9},
+  ultra:{lift:[14,9,8],gain:[253,236,212],con:1.3,sat:1.32},
+  bw:{lift:[18,18,18],gain:[242,242,242],con:1.25,sat:0}
+};
+
+function developTP(el,r,fx,t){
+  const v=id=>+$(id).value/100,grain=v('tgrain'),vig=v('tvig'),leak=v('tleak'),fade=v('tfade');
+  const st=TFILMS[$('tfilm').value],flash=$('tflash').value==='on';
+  noise();
+  const c=pool('base',W,H),x=c.getContext('2d'),[sx,sy,cw,ch]=cropBox(el);
+  x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
+  x.imageSmoothingQuality='high';x.drawImage(el,sx,sy,cw,ch,0,0,W,H);
+  const f=760/Math.max(W,H),sm=pool('soft',Math.max(2,W*f|0),Math.max(2,H*f|0)),smx=sm.getContext('2d');smx.imageSmoothingQuality='high';smx.drawImage(c,0,0,sm.width,sm.height);
+  const f2=300/Math.max(W,H),bl=pool('blur2',Math.max(2,W*f2|0),Math.max(2,H*f2|0)),blx=bl.getContext('2d');blx.imageSmoothingQuality='high';blx.drawImage(c,0,0,bl.width,bl.height);
+  x.drawImage(bl,0,0,W,H);
+  const mk2=pool('mask',W,H),mx=mk2.getContext('2d');
+  mx.globalCompositeOperation='copy';mx.imageSmoothingQuality='high';mx.drawImage(sm,0,0,W,H);
+  mx.globalCompositeOperation='destination-in';
+  const g=mx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);g.addColorStop(0,'#000');g.addColorStop(.5,'#000');g.addColorStop(1,'rgba(0,0,0,0)');
+  mx.fillStyle=g;mx.fillRect(0,0,W,H);mx.globalCompositeOperation='source-over';
+  x.drawImage(mk2,0,0);
+  const s=x.getImageData(0,0,W,H).data;
+  if(!od||od.width!==W||od.height!==H)od=x.createImageData(W,H);
+  const o=od.data,L=lut(st,fade*.7),L0=L[0],L1=L[1],L2=L[2],sat=st.sat,cx=W/2,cy=H/2,ga=grain*24,bw=W>>1;
+  const fo=fx.video?(r()*W*32|0):0,bo=fx.video?(r()*bw*16|0):0,flick=fx.video?.98+r()*.04:1,vk=vig*.9;
+  for(let y=0;y<H;y++){
+    const ny=(y-cy)/cy,row=y*W,brow=(y>>1)*bw+bo,frow=row+fo;
+    for(let X=0;X<W;X++){
+      const nx=(X-cx)/cx,i=(row+X)*4;
+      let R=s[i],G=s[i+1],B=s[i+2];
+      const l=.299*R+.587*G+.114*B;
+      R=l+(R-l)*sat;G=l+(G-l)*sat;B=l+(B-l)*sat;
+      const dd=nx*nx*.75+ny*ny;let e=flick*(1-vk*Math.pow(dd,1.25)*.5);
+      if(flash)e*=1.55/(1+dd*1.7);
+      R*=e;G*=e;B*=e;
+      R=L0[R<0?0:R>255?255:R|0];G=L1[G<0?0:G>255?255:G|0];B=L2[B<0?0:B>255?255:B|0];
+      const ol=.3*R+.59*G+.11*B,w=1.1-Math.abs(ol-120)/200;
+      const n=(nBig[brow+(X>>1)]*.35+nFine[frow+X]*.75)*ga*w;
+      o[i]=R+n;o[i+1]=G+n;o[i+2]=B+n*1.05;o[i+3]=255;
+    }
+  }
+  x.putImageData(od,0,0);
+  glow(c,24,[255,120,60],.74,.28,.03);
+  const la=leak*(fx.video?.3+.7*Math.max(0,Math.sin(t*.6+fx.ph))**2:1);
+  if(la>.01){
+    const ly=H*fx.ly,lx=fx.side<0?-W*.06:W*1.06,gr=x.createRadialGradient(lx,ly,0,lx,ly,Math.max(W,H)*fx.lr*.9);
+    gr.addColorStop(0,`rgba(255,120,40,${.9*la})`);gr.addColorStop(.4,`rgba(240,50,30,${.5*la})`);gr.addColorStop(1,'rgba(240,40,20,0)');
+    x.save();x.globalCompositeOperation='screen';x.fillStyle=gr;x.fillRect(0,0,W,H);x.restore();
+  }
+  const u=Math.max(W,H)/1800,nd=Math.round(3+fade*18);
+  for(let i=0;i<nd;i++){const sz=(.6+r()*r()*3)*u;x.fillStyle=`rgba(255,252,245,${.4+r()*.4})`;x.beginPath();x.ellipse(r()*W,r()*H,sz,sz*(.4+r()*.7),r()*3,0,7);x.fill()}
+  if($('tdate').value!=='off'){
+    const d=new Date(),p=n=>String(n).padStart(2,'0'),yy=$('tdate').value==='2002'?'02':p(d.getFullYear()%100);
+    const fs=Math.round(Math.min(W,H)*.06);x.save();x.font=`${fs}px VT323,monospace`;x.textAlign='right';x.textBaseline='bottom';
+    x.shadowColor='rgba(255,80,20,.9)';x.shadowBlur=fs*.35;x.fillStyle='#ff6a2a';
+    x.fillText(`'${yy}  ${p(d.getMonth()+1)}  ${p(d.getDate())}`,W-fs*1.4,H-fs*.9);x.restore();
+  }
+  return c;
+}
+
+function tpPads(){const u=Math.min(W,H),b=$('tborder').value;return b==='print'?[u*.05,u*.05]:b==='neg'?[u*.06,u*.2]:[0,0]}
+
+function composeTP(img,n){
+  const b=$('tborder').value;if(b==='none')return img;
+  const[FW,FH]=frameSize(),[px,py]=tpPads(),u=Math.min(W,H),c=pool('out',FW,FH),x=c.getContext('2d');
+  if(b==='print'){
+    x.fillStyle='#f3efe6';x.fillRect(0,0,FW,FH);x.drawImage(img,px,py);
+    x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=1;x.strokeRect(px+.5,py+.5,W-1,H-1);return c;
+  }
+  x.fillStyle='#0b0907';x.fillRect(0,0,FW,FH);
+  const gap=px*.9;
+  for(const dx of[-(W+gap),W+gap]){x.save();rr(x,px+dx,py,W,H,u*.012);x.clip();x.globalAlpha=.5;x.drawImage(img,px+dx,py);x.restore()}
+  x.save();rr(x,px,py,W,H,u*.012);x.clip();x.drawImage(img,px,py);x.restore();
+  const hw=u*.05,hh=u*.07,step=u*.125;x.fillStyle='#e9e2d0';
+  for(let X=-step*.5;X<FW;X+=step){rr(x,X,u*.03,hw,hh,u*.01);x.fill();rr(x,X,FH-u*.03-hh,hw,hh,u*.01);x.fill()}
+  x.save();x.fillStyle='rgba(226,160,72,.85)';x.font=`${u*.055|0}px VT323,monospace`;x.textBaseline='middle';
+  x.textAlign='left';x.fillText(`▸ ${n}`,px+u*.02,py-u*.045);x.textAlign='right';x.fillText(`${n}A`,px+W-u*.02,py-u*.045);
+  x.textAlign='left';x.fillText($('tfilm').value==='gold'?'200':'400',px+u*.02,py+H+u*.045);x.restore();
+  return c;
+}
+
 function composeCP(img,n){
   if($('lcd').value!=='lcd')return img;
   const[FW,FH]=frameSize(),u=Math.min(W,H),b=u*.07;
@@ -407,6 +507,7 @@ function gateShadow(x,X,Y,w,h,rad,blur){
 const even=n=>(n>>1)<<1;
 function frameSize(){
   if(camera()==='cp'){const b=Math.min(W,H)*.07;return $('lcd').value==='lcd'?[even(W+2*b),even(H+2*b)]:[W,H]}
+  if(camera()==='tp'){const[px,py]=tpPads();return[even(W+2*px),even(H+2*py)]}
   const mode=$('frame').value,u=Math.min(W,H);
   if(mode!=='strip')return[W,H];
   return[even(W+u*.42),even(H+H*.3)];
@@ -414,6 +515,7 @@ function frameSize(){
 
 function compose(img,n){
   if(camera()==='cp')return composeCP(img,n);
+  if(camera()==='tp')return composeTP(img,n);
   const mode=$('frame').value,u=Math.min(W,H);
   if(mode==='none')return img;
   if(mode==='gate'){
@@ -453,7 +555,7 @@ function render(){
   if(busy){again=true;return}
   busy=true;dev.textContent='Developing…';dev.classList.add('on');
   setTimeout(()=>{
-    try{show(compose(develop(el,rng(seed),makeFx(rng(seed+1),mode==='video'),0),camera()==='cp'?37:10+seed%27))}
+    try{show(compose(develop(el,rng(seed),makeFx(rng(seed+1),mode==='video'),0),({cp:37,tp:14}[camera()])||10+seed%27))}
     catch(e){console.error(e);$('hint').textContent='Something went wrong developing that. Try another file.'}
     busy=false;dev.classList.remove('on');
     if(again){again=false;render()}
@@ -469,11 +571,10 @@ function ui(){
   go.textContent=resBlob?'Develop again':'Develop video';go.classList.toggle('hot',!resBlob);
   $('save').hidden=running||(v?!resBlob:false);
   $('save').textContent=v?'Save video':'Save photo';
-  const cp=camera()==='cp';
-  $('s8c').hidden=cp;$('cpc').hidden=!cp;
-  $('h1').textContent=cp?'Coolpix S4':'Super 8';
-  $('tag').textContent=cp?'Take or upload a photo or video. It comes back looking like it was shot on a 2005 point-and-shoot.':'Take or upload a photo or video. It comes back looking like home-movie film.';
-  $('note').textContent=cp?'Videos develop in real time, so a 30-second clip takes about 30 seconds. Changes to the settings show up live while it runs.':'Videos develop in real time at 18 frames a second, so a 30-second clip takes about 30 seconds. Changes to the sliders show up live while it runs.';
+  const cm=camera(),cp=cm!=='s8';
+  $('s8c').hidden=cm!=='s8';$('cpc').hidden=cm!=='cp';$('tpc').hidden=cm!=='tp';
+  $('tag').textContent={s8:'Super 8 home-movie film. Take or upload a photo or video.',cp:'A 2005 Nikon Coolpix S4 digital compact. Take or upload a photo or video.',tp:'A 2002 Olympus Trip 500 on 35mm film, straight back from the photo lab. Take or upload a photo or video.'}[cm];
+  $('note').textContent=cm==='s8'?'Videos develop in real time at 18 frames a second, so a 30-second clip takes about 30 seconds. Changes to the sliders show up live while it runs.':'Videos develop in real time, so a 30-second clip takes about 30 seconds. Changes to the settings show up live while it runs.';
   const so=$('sound');for(const o of so.options)if(o.value==='proj'||o.value==='both')o.hidden=cp;
   if(cp&&(so.value==='proj'||so.value==='both'))so.value='orig';
   $('bar').hidden=!running;
@@ -571,7 +672,7 @@ async function runVideo(){
       if(stopReq||vid.ended||(dur&&vid.currentTime>=dur-.02)){resolve();return}
       if(now-last>=1000/F-2){
         last=now;n++;
-        try{const img=compose(develop(vid,rng(seed+n*977),fx,vid.currentTime),camera()==='cp'?37:10+(n/F|0));lx.drawImage(img,0,0,FW,FH)}catch(e){console.error(e)}
+        try{const img=compose(develop(vid,rng(seed+n*977),fx,vid.currentTime),({cp:37,tp:14}[camera()])||10+(n/F|0));lx.drawImage(img,0,0,FW,FH)}catch(e){console.error(e)}
         if(dur)$('prog').style.width=(vid.currentTime/dur*100).toFixed(1)+'%';
       }
       requestAnimationFrame(tick);
@@ -600,8 +701,8 @@ async function getDl(){
 
 async function save(){
   const v=mode==='video',data=v?resBlob:lastBlob;if(!data)return;
-  const cp=camera()==='cp',framed=window.top!==window.self;
-  const name=v?(cp?`coolpix-movie.${resExt}`:`super8-film.${resExt}`):(cp?'DSCN0037.jpg':'super8-photo.jpg');
+  const framed=window.top!==window.self;
+  const cm=camera(),name=v?({cp:'coolpix-movie',tp:'trip500-film'}[cm]||'super8-film')+'.'+resExt:({cp:'DSCN0037',tp:'trip500-photo'}[cm]||'super8-photo')+'.jpg';
   if(!dl&&framed){$('hint').textContent='Preparing to save…';await getDl()}
   if(dl){
     try{await dl.save({filename:name,data});$('hint').textContent='Saved.'}
@@ -628,11 +729,11 @@ $('cam').addEventListener('change',e=>{loadPhoto(e.target.files[0]);e.target.val
 $('pick').addEventListener('change',e=>{loadPhoto(e.target.files[0]);e.target.value=''});
 $('vcam').addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''});
 $('vpick').addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''});
-for(const id of['grain','halo','age','leak','vig','cnoise','fringe','csat'])$(id).addEventListener('input',e=>{$('o-'+id).textContent=e.target.value;render()});
+for(const id of['grain','halo','age','leak','vig','cnoise','fringe','csat','tgrain','tvig','tleak','tfade'])$(id).addEventListener('input',e=>{$('o-'+id).textContent=e.target.value;render()});
 document.querySelectorAll('[name=stock]').forEach(e=>e.addEventListener('change',render));
 const reView=()=>{if(mode==='video'&&!running&&resBlob)view('img')};
 $('frame').addEventListener('change',()=>{reView();render()});
-for(const id of['flash','wb','jq','dstamp','lcd','smear'])$(id).addEventListener('change',()=>{reView();render()});
+for(const id of['flash','wb','jq','dstamp','lcd','smear','tfilm','tflash','tdate','tborder'])$(id).addEventListener('change',()=>{reView();render()});
 $('isz').addEventListener('change',()=>{reView();resize();render()});
 document.querySelectorAll('[name=camera]').forEach(e=>e.addEventListener('change',()=>{if(running)return;reView();resize();ui();render()}));
 $('roll').addEventListener('click',()=>{seed=(Math.random()*1e6)|0;if(mode==='video'&&!running)view('img');render()});
