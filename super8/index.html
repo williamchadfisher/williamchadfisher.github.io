@@ -6,229 +6,160 @@
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Tuti's Camera Roll is a retro camera filter for photos and videos. Take or upload a photo or video and choose a camera look: Super 8 home-movie film, a 2005 Coolpix S4 digital compact, or an Olympus Trip 500 35mm film point-and-shoot. Adjust grain, colour, flash, date stamps and borders, then save the result. Like a vintage camera app or film filter.">
 <style>
-@font-face{font-family:"Big Shoulders Display";font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Work Sans";font-weight:400;font-display:swap;src:url(fonts/work-sans-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Work Sans";font-weight:600;font-display:swap;src:url(fonts/work-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Work Sans";font-weight:500;font-display:swap;src:url(fonts/work-sans-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"VT323";font-weight:400;font-display:swap;src:url(fonts/vt323-latin-400-normal.woff2) format("woff2")}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1a0f0c">
+<meta name="theme-color" content="#141414">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Camera Roll">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:dark;--bg:#1a0f0c;--panel:#26160f;--ink:#f2e6d0;--mute:#c9b294;--red:#e5322b;--line:#41291d}
+:root{color-scheme:dark;--bg:#141414;--deep:#0b0b0b;--card:#101010;--line:#272727;--ink:#f3f1ec;--mute:#8e8b86;--spec:linear-gradient(90deg,#e8483b,#f08a2c,#f2c531,#6cc04a,#2f9bd6,#5a55c8,#b04fb6)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
-h1{font:800 clamp(40px,8vw,56px)/1.05 "Big Shoulders Display",Impact,sans-serif;margin:0}
-p{margin:0}
-button,label.btn,select{font:600 16px "Work Sans",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.mono,.tabs button,.btn,.pill,h2.eye,label.sl>span{font:500 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase}
+.serif,h1,h3{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+p{margin:0}button,select,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-main{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
-header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px}
-header p{color:var(--mute);max-width:48ch}
-.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:880px){.stage{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
-figure{margin:0;display:grid;gap:10px}
-.shot{position:relative;background:#0b0806;border-radius:8px;overflow:hidden;min-height:200px;display:grid;place-items:center}
-.shot img,.shot canvas,.shot video{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px 12px}
+.top .camlink{background:none;border:0;padding:8px 0;min-height:44px;cursor:pointer;color:var(--ink)}
+.spec{height:2px;background:var(--spec);opacity:.9}
+.main{max-width:1180px;margin:0 auto;padding:0 0 calc(84px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;padding:20px 20px calc(96px + env(safe-area-inset-bottom))}.stagecol{position:sticky;top:76px;align-self:start}}
+.stagecol{display:grid;gap:12px;padding-bottom:16px}
+.shot{position:relative;background:var(--deep);min-height:220px;display:grid;place-items:center;overflow:hidden}
+@media(min-width:900px){.shot{border-radius:2px}}
+.shot img,.shot canvas,.shot video{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}
 .shot img{-webkit-touch-callout:default;user-select:none}
-.dev{position:absolute;inset:auto 12px 12px auto;background:rgba(0,0,0,.65);color:var(--ink);padding:4px 10px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .2s}
+.dev{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.7);padding:6px 10px;opacity:0;transition:opacity .2s}
 .dev.on{opacity:1}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--red)}
-figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
-.pill{background:none;border:1px solid #6b4532;color:var(--ink);border-radius:99px;padding:0 18px;min-height:44px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
-.pill.hot{background:var(--red);border-color:var(--red);color:#fff}
-.pill:active{filter:brightness(1.2)}
+.bar{height:2px;background:var(--line);margin:0 20px}.bar i{display:block;height:100%;width:0;background:var(--spec)}
+.cap{display:grid;gap:12px;padding:0 20px}
+.cap #hint{color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;background:var(--ink);color:#111;border:1px solid var(--ink);cursor:pointer;border-radius:0}
+.btn.ghost{background:transparent;color:var(--ink);border-color:#4a4a4a}
+.btn:active{opacity:.8}
+.cmp{touch-action:none;-webkit-user-select:none;user-select:none}
+@media(max-width:899px){
+  .stagecol{position:sticky;top:57px;z-index:10;background:var(--bg);gap:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .shot{min-height:0}
+  .shot img,.shot canvas,.shot video{max-height:36vh}
+  .cap{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+  .cap #hint{font-size:10.5px}
+  .acts .btn{min-height:40px;padding:0 12px;font-size:11px}
+  .pane{gap:18px;padding-top:18px}
+  .pane h1{font-size:30px;margin-top:-8px}
+  .row{padding:12px 0}.row b{font-size:20px}
+}
 </style>
-<main>
-<header>
-  <h1 id="h1">Tuti's Camera Roll</h1>
-  <p id="tag">Take or upload a photo or video. It comes back looking like home-movie film.</p>
-</header>
+<header class="top"><span class="mono">Tuti — Camera Roll</span><button class="mono camlink" id="camlink" type="button" aria-label="Change camera"><span id="camname">Super 8</span> ⌄</button></header>
+<div class="spec"></div>
 
-<div class="stage">
-<figure>
+<main class="main">
+<section class="stagecol">
   <div class="shot">
-    <img id="out" alt="Your photo with the Super 8 film effect">
+    <img id="out" alt="Your photo with the selected camera look">
     <canvas id="live" hidden></canvas>
     <video id="res" controls playsinline hidden></video>
-    <span class="dev" id="dev">Developing…</span>
+    <span class="dev mono" id="dev">Developing…</span>
   </div>
   <div class="bar" id="bar" hidden><i id="prog"></i></div>
-  <figcaption>
-    <span id="hint">Sample scene. Add your own photo or video.</span>
-    <span class="acts">
-      <button class="pill" id="cmp" type="button">Hold to see original</button>
-      <button class="pill hot" id="go" type="button" hidden>Develop video</button>
-      <button class="pill" id="stop" type="button" hidden>Stop</button>
-      <button class="pill hot" id="save" type="button" hidden>Save photo</button>
-    </span>
-  </figcaption>
-</figure>
+  <div class="cap">
+    <p class="mono" id="hint">Sample scene. Add your own photo or video.</p>
+    <div class="acts">
+      <button class="btn" id="save" type="button" hidden>Save photo</button>
+      <button class="btn" id="go" type="button" hidden>Develop video</button>
+      <button class="btn ghost" id="stop" type="button" hidden>Stop</button>
+      <button class="btn ghost cmp" id="cmp" type="button">Hold for original</button>
+    </div>
+  </div>
+</section>
 
 <style>
-.panel{background:var(--panel);border-radius:10px;padding:18px;display:grid;gap:18px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;cursor:pointer;text-align:center;padding:0 10px}
-.btn.main{background:var(--red);color:#fff}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid #6b4532}
-.btn input{position:absolute;width:1px;height:1px;opacity:0}
-.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
-h2{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 8px}
-.stocks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.stocks label{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
-.stocks input{position:absolute;opacity:0}
-.stocks i{width:22px;height:22px;border-radius:50%;flex:none}
-.stocks label:has(input:checked){border-color:var(--red);background:#331b12}
-.stocks label:has(input:focus-visible){outline:3px solid var(--red)}
-.sl{display:grid;gap:12px}
-.sl label{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:15px}
-.sl output{text-align:end;color:var(--mute);font-size:14px}
-input[type=range]{width:100%;accent-color:var(--red);height:44px;margin:0}
-select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 12px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.roll{background:transparent;color:var(--ink);border:1px solid #6b4532;width:100%}
-.note{font-size:14px;color:var(--mute)}
+.panes{padding:0 20px}
+.pane{display:grid;gap:22px;padding:8px 0 24px}
+h2.eye{margin:0;color:var(--mute);font-weight:500}
+.pane h1{font-size:clamp(34px,8vw,44px);line-height:1.05;margin:-10px 0 0}
+.lede{color:#cfccc6;max-width:46ch;margin-top:-8px}
+.rows{display:grid;border-top:1px solid var(--line)}
+.row{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:center;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer;text-align:start;background:none;border-left:0;border-right:0;border-top:0;width:100%}
+.row input{position:absolute;opacity:0;width:1px;height:1px}
+.row b{display:block;font:400 22px/1.2 "Instrument Serif",Georgia,serif}
+.row small{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:2px}
+.row .arr{color:var(--mute);font-size:18px;justify-self:end}
+.row:has(input:checked) .arr{color:var(--ink)}
+.row:has(input:checked) b::after{content:"  ●";font-size:12px;vertical-align:middle}
+.row:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+.ic{width:44px;height:44px;border-radius:50%;display:block}
+.dot2{width:44px;height:44px;border-radius:50%;border:1px solid #444;display:grid;place-items:center;font-size:18px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 12px}
+.two>div{display:grid;gap:6px}
+.two h2.eye,.grp h2.eye{font-size:11px}
+select{width:100%;min-height:46px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:0 10px;font:15px "Work Sans",system-ui,sans-serif}
 .grp{display:grid;gap:18px}
-.presets{display:grid;gap:10px}.presets .acts{display:flex;flex-wrap:wrap;gap:8px}
-.pchips{display:flex;flex-wrap:wrap;gap:8px}
-.pchip{display:inline-flex;align-items:center;border:1px solid #6b4532;border-radius:99px;overflow:hidden}
-.pchip button{background:none;border:0;color:var(--ink);min-height:44px;padding:0 14px;cursor:pointer;font:600 15px "Work Sans",system-ui,sans-serif}
-.pchip .x{padding:0 12px;color:var(--mute);border-left:1px solid var(--line)}
+.stocks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stocks label{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border:1px solid var(--line);cursor:pointer;font-size:15px}
+.stocks input{position:absolute;opacity:0}
+.stocks i{width:18px;height:18px;border-radius:50%;flex:none}
+.stocks label:has(input:checked){border-color:var(--ink)}
+.stocks label:has(input:focus-visible){outline:2px solid var(--ink)}
+.sls{display:grid;gap:4px}
+label.sl{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;align-items:center;gap:12px}
+label.sl>span{color:#cfccc6;font-size:11px}
+label.sl output{text-align:end;color:var(--mute);font:13px "IBM Plex Mono",monospace}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.pill{background:none;border:1px solid #4a4a4a;color:var(--ink);min-height:44px;padding:0 16px;cursor:pointer;border-radius:0}
 .prow{display:flex;gap:8px}
-.prow input{flex:1;min-height:44px;font:16px "Work Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 12px}
-.plabel{display:inline-flex;align-items:center;position:relative}
+.prow input{flex:1;min-height:48px;font:16px "Work Sans",system-ui,sans-serif;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:0;padding:0 12px}
+.pchips{display:grid;border-top:1px solid var(--line)}
+.pchip{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.pchip button{background:none;border:0;color:var(--ink);min-height:56px;cursor:pointer;text-align:start}
+.pchip button:first-child{flex:1;font:400 21px/1.2 "Instrument Serif",Georgia,serif;padding:0}
+.pchip button:first-child small{display:block;font:12px "IBM Plex Mono",monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.pchip .x{color:var(--mute);padding:0 6px;font:12px "IBM Plex Mono",monospace;text-transform:uppercase}
+.plabel{position:relative;display:inline-flex;align-items:center}
 .plabel input{position:absolute;opacity:0;width:1px;height:1px}
-.plabel:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.plabel:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+.gal{display:grid;gap:12px}
+.galhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.galhead h3{font-size:24px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.grid button{padding:0;border:0;background:var(--deep);overflow:hidden;cursor:pointer;position:relative;aspect-ratio:3/2}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid span{position:absolute;left:6px;bottom:2px;font:16px VT323,monospace;color:#e2a048}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{background:none;border:0;color:var(--mute);min-height:64px;cursor:pointer;position:relative;font-size:11px;padding:0 2px}
+.tabs button[aria-current=page]{color:var(--ink)}
+.tabs button[aria-current=page]::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:2px;background:var(--spec)}
 </style>
-<div class="panel">
-  <div class="row">
-    <label class="btn main">Take photo<input id="cam" type="file" accept="image/*" capture="environment"></label>
-    <label class="btn alt">Upload photo<input id="pick" type="file" accept="image/*" multiple></label>
-    <label class="btn main">Record video<input id="vcam" type="file" accept="video/*" capture="environment"></label>
-    <label class="btn alt">Upload video<input id="vpick" type="file" accept="video/*"></label>
-    <button class="btn vfo" id="vfopen" type="button">Live viewfinder</button>
+<section class="panes">
+
+<div class="pane" id="p-shoot">
+  <h2 class="eye">Shoot</h2>
+  <h1>Make something real.</h1>
+  <div class="rows">
+    <label class="row"><span class="dot2">◎</span><span><b>Take a photo</b><small>Opens your phone's camera.</small></span><span class="arr">→</span><input id="cam" type="file" accept="image/*" capture="environment"></label>
+    <button class="row" id="vfopen" type="button"><span class="dot2">◉</span><span><b>Live viewfinder</b><small>See the look live. Take photos or record video.</small></span><span class="arr">→</span></button>
+    <label class="row"><span class="dot2">▢</span><span><b>Choose photos</b><small>Pick one, or several to develop with the same look.</small></span><span class="arr">→</span><input id="pick" type="file" accept="image/*" multiple></label>
+    <label class="row"><span class="dot2">▶</span><span><b>Record a video</b><small>Film with your phone's camera, then develop it.</small></span><span class="arr">→</span><input id="vcam" type="file" accept="video/*" capture="environment"></label>
+    <label class="row"><span class="dot2">▷</span><span><b>Choose a video</b><small>Develops in real time, so 30 seconds takes 30 seconds.</small></span><span class="arr">→</span><input id="vpick" type="file" accept="video/*"></label>
   </div>
-
-  <div>
-    <h2>Camera</h2>
-    <div class="stocks">
-      <label><input type="radio" name="camera" id="c-s8" value="s8" checked><i style="background:linear-gradient(135deg,#f2a640,#5a2a14)"></i>Super 8 film</label>
-      <label><input type="radio" name="camera" id="c-cp" value="cp"><i style="background:linear-gradient(135deg,#e3e7ec,#5f6a77)"></i>Coolpix S4</label>
-      <label><input type="radio" name="camera" id="c-tp" value="tp"><i style="background:linear-gradient(135deg,#efe0bb,#9a8358)"></i>Olympus Trip 500</label>
-      <label><input type="radio" name="camera" id="c-gr" value="gr"><i style="background:linear-gradient(135deg,#4a4a4a,#0b0b0b)"></i>Ricoh GR III</label>
-    </div>
-  </div>
-
-  <div id="rollc" class="rollc"></div>
-
-  <div class="sl">
-    <h2 style="margin:0">Adjust</h2>
-    <label for="adjT">Temperature<input type="range" id="adjT" min="-100" max="100" value="0"><output id="o-adjT">0</output></label>
-    <label for="adjE">Exposure<input type="range" id="adjE" min="-200" max="200" step="10" value="0"><output id="o-adjE">0.0</output></label>
-    <label for="adjB">Brightness<input type="range" id="adjB" min="-100" max="100" value="0"><output id="o-adjB">0</output></label>
-    <label for="shake">Video shake<input type="range" id="shake" min="0" max="100" value="0"><output id="o-shake">0</output></label>
-    <button class="pill" id="adjR" type="button" style="justify-self:start">Reset adjustments</button>
-  </div>
-
-  <div class="presets">
-    <h2 style="margin:0">My presets</h2>
-    <div class="pchips" id="plist"></div>
-    <div class="prow"><input id="pname" type="text" maxlength="40" placeholder="Name this look" autocomplete="off" aria-label="Preset name"><button class="pill hot" id="psave" type="button">Save preset</button></div>
-    <div class="acts"><button class="pill" id="pexp" type="button">Export presets</button><label class="pill plabel">Import presets<input id="pimp" type="file" accept=".json,application/json"></label></div>
-    <p class="note">Presets are kept on this phone, in this browser. Export them now and then to keep a copy.</p>
-  </div>
-
-  <div id="s8c" class="grp">
-  <div>
-    <h2>Film stock</h2>
-    <div class="stocks">
-      <label><input type="radio" name="stock" id="st-sunny" value="sunny" checked><i style="background:linear-gradient(135deg,#f2a640,#b8321e)"></i>Sunny 64</label>
-      <label><input type="radio" name="stock" id="st-day" value="day"><i style="background:linear-gradient(135deg,#7fc3d6,#2c6f8a)"></i>Daylight 100</label>
-      <label><input type="radio" name="stock" id="st-faded" value="faded"><i style="background:linear-gradient(135deg,#e7b9a0,#8c5a6b)"></i>Faded '70s</label>
-      <label><input type="radio" name="stock" id="st-mono" value="mono"><i style="background:linear-gradient(135deg,#ddd,#333)"></i>Mono</label>
-    </div>
-  </div>
-
-  <div class="sl">
-    <label for="grain">Grain<input type="range" id="grain" min="0" max="100" value="55"><output id="o-grain">55</output></label>
-    <label for="halo">Halation<input type="range" id="halo" min="0" max="100" value="50"><output id="o-halo">50</output></label>
-    <label for="age">Age &amp; dust<input type="range" id="age" min="0" max="100" value="35"><output id="o-age">35</output></label>
-    <label for="leak">Light leak<input type="range" id="leak" min="0" max="100" value="30"><output id="o-leak">30</output></label>
-    <label for="vig">Vignette<input type="range" id="vig" min="0" max="100" value="55"><output id="o-vig">55</output></label>
-  </div>
-
   <div class="two">
-    <div><h2>Border</h2>
-      <select id="frame">
-        <option value="strip">Film strip</option>
-        <option value="gate">Rounded gate</option>
-        <option value="s8l">Super 8 gate, landscape</option>
-        <option value="s8p">Super 8 gate, portrait</option>
-        <option value="none">No border</option>
-      </select></div>
-    <div><button class="btn roll" id="roll" type="button" style="height:100%;margin-top:0">New roll</button></div>
-  </div>
-  </div>
-
-  <div id="cpc" class="grp" hidden>
-  <div class="two">
-    <div><h2>Flash</h2><select id="flash"><option value="off">Off</option><option value="on">On</option></select></div>
-    <div><h2>White balance</h2><select id="wb"><option value="auto">Auto</option><option value="day">Daylight</option><option value="indoor">Indoor lights</option></select></div>
-    <div><h2>Image size</h2><select id="isz"><option value="6m">6M</option><option value="2m">2M</option><option value="vga">VGA</option></select></div>
-    <div><h2>Quality</h2><select id="jq"><option value="fine">Fine</option><option value="normal" selected>Normal</option><option value="basic">Basic</option></select></div>
-    <div><h2>Date stamp</h2><select id="dstamp"><option value="off">Off</option><option value="today">Today</option><option value="2005">Today, in 2005</option></select></div>
-    <div><h2>Show</h2><select id="lcd"><option value="photo">Photo only</option><option value="lcd">On the camera screen</option></select></div>
-    <div><h2>Light streaks</h2><select id="smear"><option value="off">Off</option><option value="on">On (bright lights)</option></select></div>
-  </div>
-  <div class="sl">
-    <label for="cnoise">Sensor noise<input type="range" id="cnoise" min="0" max="100" value="45"><output id="o-cnoise">45</output></label>
-    <label for="fringe">Purple fringe<input type="range" id="fringe" min="0" max="100" value="50"><output id="o-fringe">50</output></label>
-    <label for="csat">Colour punch<input type="range" id="csat" min="0" max="100" value="60"><output id="o-csat">60</output></label>
-  </div>
-  </div>
-
-  <div id="tpc" class="grp" hidden>
-  <div class="two">
-    <div><h2>Film</h2><select id="tfilm"><option value="gold">Everyday 200</option><option value="portra">Portrait 400</option><option value="ultra">Ultra 400</option><option value="cool">Cool 400</option><option value="bw">Black &amp; white 400</option></select></div>
-    <div><h2>Flash</h2><select id="tflash"><option value="off">Off</option><option value="on">On</option></select></div>
-    <div><h2>Date stamp</h2><select id="tdate"><option value="off">Off</option><option value="today">Today</option><option value="2002">Today, in 2002</option></select></div>
-    <div><h2>Border</h2><select id="tborder"><option value="print">Photo print</option><option value="neg">Negative scan</option><option value="none">None</option></select></div>
-  </div>
-  <div class="sl">
-    <label for="tgrain">Grain<input type="range" id="tgrain" min="0" max="100" value="45"><output id="o-tgrain">45</output></label>
-    <label for="tvig">Vignette<input type="range" id="tvig" min="0" max="100" value="60"><output id="o-tvig">60</output></label>
-    <label for="tleak">Light leak<input type="range" id="tleak" min="0" max="100" value="15"><output id="o-tleak">15</output></label>
-    <label for="tfade">Fade<input type="range" id="tfade" min="0" max="100" value="30"><output id="o-tfade">30</output></label>
-  </div>
-  </div>
-
-  <div id="grc" class="grp" hidden>
-  <div class="two">
-    <div><h2>Image control</h2><select id="grm">
-      <option value="pos">Positive Film</option><option value="neg">Negative Film</option><option value="hibw">Hi-Contrast B&amp;W</option>
-      <option value="std">Standard</option><option value="vivid">Vivid</option><option value="mono">Monotone</option>
-      <option value="bleach">Bleach Bypass</option><option value="retro">Retro</option><option value="cross">Cross Processing</option></select></div>
-    <div><h2>Crop</h2><select id="grcrop"><option value="1">Off (28mm)</option><option value="0.8">35mm</option><option value="0.56">50mm</option></select></div>
-  </div>
-  <div class="sl">
-    <label for="grgrain">Grain<input type="range" id="grgrain" min="0" max="100" value="40"><output id="o-grgrain">40</output></label>
-    <label for="grvig">Vignette<input type="range" id="grvig" min="0" max="100" value="30"><output id="o-grvig">30</output></label>
-  </div>
-  </div>
-
-  <div class="two">
-    <div><h2>Video sound</h2>
+    <div><h2 class="eye">Video sound</h2>
       <select id="sound">
         <option value="orig">Original, lo-fi</option>
         <option value="both">Original + projector</option>
@@ -236,52 +167,172 @@ select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1
         <option value="none">Silent</option>
       </select></div>
   </div>
+  <p class="note" id="note"></p>
+  <section id="gal" class="gal" hidden>
+    <div class="galhead"><h3 id="galt">Your photos</h3>
+      <span class="acts">
+        <button class="pill" id="galsave" type="button">Save all</button>
+        <button class="pill" id="galsheet" type="button">Contact sheet</button>
+        <button class="pill" id="galredo" type="button" hidden>Re-develop</button>
+        <button class="pill" id="galclose" type="button">Close</button>
+      </span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
 
-  <p class="note" id="note">Videos develop in real time at 18 frames a second, so a 30-second clip takes about 30 seconds. Changes to the sliders show up live while it runs.</p>
+<div class="pane" id="p-camera" hidden>
+  <h2 class="eye">Camera</h2>
+  <h1>Pick your camera.</h1>
+  <div class="rows">
+    <label class="row"><input type="radio" name="camera" id="c-s8" value="s8" checked><span class="ic" style="background:conic-gradient(from 200deg,#e8483b,#f08a2c,#f2c531,#e8483b)"></span><span><b>Super 8</b><small>Home movies on reversal film. Grain, flicker, gate weave.</small></span><span class="arr">→</span></label>
+    <label class="row"><input type="radio" name="camera" id="c-cp" value="cp"><span class="ic" style="background:conic-gradient(from 20deg,#2f9bd6,#5a55c8,#b04fb6,#2f9bd6)"></span><span><b>Coolpix S4</b><small>A 2005 pocket digital. Punchy colour, noisy shadows, date stamp.</small></span><span class="arr">→</span></label>
+    <label class="row"><input type="radio" name="camera" id="c-tp" value="tp"><span class="ic" style="background:conic-gradient(from 90deg,#f2c531,#6cc04a,#f08a2c,#f2c531)"></span><span><b>Olympus Trip 500</b><small>A 2002 plastic 35mm compact, back from the photo lab.</small></span><span class="arr">→</span></label>
+    <label class="row"><input type="radio" name="camera" id="c-gr" value="gr"><span class="ic" style="background:conic-gradient(from 300deg,#f3f1ec,#6b6b6b,#141414,#f3f1ec)"></span><span><b>Ricoh GR III</b><small>The street snapper. Positive film, hi-contrast B&amp;W and more.</small></span><span class="arr">→</span></label>
+  </div>
+  <p class="note" id="tag"></p>
 </div>
+
+<div class="pane" id="p-look" hidden>
+  <h2 class="eye" id="lookeye">Look</h2>
+  <h1>Shape the look.</h1>
+  <div id="s8c" class="grp">
+    <div>
+      <h2 class="eye" style="margin-bottom:8px">Film stock</h2>
+      <div class="stocks">
+        <label><input type="radio" name="stock" id="st-sunny" value="sunny" checked><i style="background:linear-gradient(135deg,#f2a640,#b8321e)"></i>Sunny 64</label>
+        <label><input type="radio" name="stock" id="st-day" value="day"><i style="background:linear-gradient(135deg,#7fc3d6,#2c6f8a)"></i>Daylight 100</label>
+        <label><input type="radio" name="stock" id="st-summer" value="summer"><i style="background:linear-gradient(135deg,#f6c9a8,#c77d8f,#7fb3a6)"></i>Sun-faded '70s</label>
+        <label><input type="radio" name="stock" id="st-faded" value="faded"><i style="background:linear-gradient(135deg,#e7b9a0,#8c5a6b)"></i>Faded</label>
+        <label><input type="radio" name="stock" id="st-mono" value="mono"><i style="background:linear-gradient(135deg,#ddd,#333)"></i>Mono</label>
+      </div>
+    </div>
+    <div class="sls">
+      <label class="sl" for="grain"><span>Grain</span><input type="range" id="grain" min="0" max="100" value="55"><output id="o-grain">55</output></label>
+      <label class="sl" for="halo"><span>Halation</span><input type="range" id="halo" min="0" max="100" value="50"><output id="o-halo">50</output></label>
+      <label class="sl" for="age"><span>Age &amp; dust</span><input type="range" id="age" min="0" max="100" value="35"><output id="o-age">35</output></label>
+      <label class="sl" for="leak"><span>Light leak</span><input type="range" id="leak" min="0" max="100" value="30"><output id="o-leak">30</output></label>
+      <label class="sl" for="vig"><span>Vignette</span><input type="range" id="vig" min="0" max="100" value="55"><output id="o-vig">55</output></label>
+    </div>
+    <div class="two">
+      <div><h2 class="eye">Leak colour</h2><select id="leakc"><option value="warm">Warm</option><option value="prism">Prism</option></select></div>
+      <div><h2 class="eye">Border</h2>
+        <select id="frame">
+          <option value="strip">Film strip</option>
+          <option value="gate">Rounded gate</option>
+          <option value="s8l">Super 8 gate, landscape</option>
+          <option value="s8p">Super 8 gate, portrait</option>
+          <option value="none">No border</option>
+        </select></div>
+    </div>
+    <button class="pill" id="roll" type="button" style="justify-self:start">Reshuffle grain and dust</button>
+  </div>
+
+  <div id="cpc" class="grp" hidden>
+    <div class="two">
+      <div><h2 class="eye">Flash</h2><select id="flash"><option value="off">Off</option><option value="on">On</option></select></div>
+      <div><h2 class="eye">White balance</h2><select id="wb"><option value="auto">Auto</option><option value="day">Daylight</option><option value="indoor">Indoor lights</option></select></div>
+      <div><h2 class="eye">Image size</h2><select id="isz"><option value="6m">6M</option><option value="2m">2M</option><option value="vga">VGA</option></select></div>
+      <div><h2 class="eye">Quality</h2><select id="jq"><option value="fine">Fine</option><option value="normal" selected>Normal</option><option value="basic">Basic</option></select></div>
+      <div><h2 class="eye">Date stamp</h2><select id="dstamp"><option value="off">Off</option><option value="today">Today</option><option value="2005">Today, in 2005</option></select></div>
+      <div><h2 class="eye">Show</h2><select id="lcd"><option value="photo">Photo only</option><option value="lcd">On the camera screen</option></select></div>
+      <div><h2 class="eye">Light streaks</h2><select id="smear"><option value="off">Off</option><option value="on">On (bright lights)</option></select></div>
+    </div>
+    <div class="sls">
+      <label class="sl" for="cnoise"><span>Sensor noise</span><input type="range" id="cnoise" min="0" max="100" value="45"><output id="o-cnoise">45</output></label>
+      <label class="sl" for="fringe"><span>Purple fringe</span><input type="range" id="fringe" min="0" max="100" value="50"><output id="o-fringe">50</output></label>
+      <label class="sl" for="csat"><span>Colour punch</span><input type="range" id="csat" min="0" max="100" value="60"><output id="o-csat">60</output></label>
+    </div>
+  </div>
+
+  <div id="tpc" class="grp" hidden>
+    <div class="two">
+      <div><h2 class="eye">Film</h2><select id="tfilm"><option value="gold">Everyday 200</option><option value="portra">Portrait 400</option><option value="ultra">Ultra 400</option><option value="cool">Cool 400</option><option value="bw">Black &amp; white 400</option></select></div>
+      <div><h2 class="eye">Flash</h2><select id="tflash"><option value="off">Off</option><option value="on">On</option></select></div>
+      <div><h2 class="eye">Date stamp</h2><select id="tdate"><option value="off">Off</option><option value="today">Today</option><option value="2002">Today, in 2002</option></select></div>
+      <div><h2 class="eye">Border</h2><select id="tborder"><option value="print">Photo print</option><option value="neg">Negative scan</option><option value="none">None</option></select></div>
+    </div>
+    <div class="sls">
+      <label class="sl" for="tgrain"><span>Grain</span><input type="range" id="tgrain" min="0" max="100" value="45"><output id="o-tgrain">45</output></label>
+      <label class="sl" for="tvig"><span>Vignette</span><input type="range" id="tvig" min="0" max="100" value="60"><output id="o-tvig">60</output></label>
+      <label class="sl" for="tleak"><span>Light leak</span><input type="range" id="tleak" min="0" max="100" value="15"><output id="o-tleak">15</output></label>
+      <label class="sl" for="tfade"><span>Fade</span><input type="range" id="tfade" min="0" max="100" value="30"><output id="o-tfade">30</output></label>
+    </div>
+  </div>
+
+  <div id="grc" class="grp" hidden>
+    <div class="two">
+      <div><h2 class="eye">Image control</h2><select id="grm">
+        <option value="pos">Positive Film</option><option value="neg">Negative Film</option><option value="hibw">Hi-Contrast B&amp;W</option>
+        <option value="std">Standard</option><option value="vivid">Vivid</option><option value="mono">Monotone</option>
+        <option value="bleach">Bleach Bypass</option><option value="retro">Retro</option><option value="cross">Cross Processing</option></select></div>
+      <div><h2 class="eye">Crop</h2><select id="grcrop"><option value="1">Off (28mm)</option><option value="0.8">35mm</option><option value="0.56">50mm</option></select></div>
+    </div>
+    <div class="sls">
+      <label class="sl" for="grgrain"><span>Grain</span><input type="range" id="grgrain" min="0" max="100" value="40"><output id="o-grgrain">40</output></label>
+      <label class="sl" for="grvig"><span>Vignette</span><input type="range" id="grvig" min="0" max="100" value="30"><output id="o-grvig">30</output></label>
+    </div>
+  </div>
 </div>
+
+<div class="pane" id="p-adjust" hidden>
+  <h2 class="eye">Adjust</h2>
+  <h1>Fine-tune.</h1>
+  <div class="sls">
+    <label class="sl" for="adjT"><span>Temperature</span><input type="range" id="adjT" min="-100" max="100" value="0"><output id="o-adjT">0</output></label>
+    <label class="sl" for="adjE"><span>Exposure</span><input type="range" id="adjE" min="-200" max="200" step="10" value="0"><output id="o-adjE">0.0</output></label>
+    <label class="sl" for="adjB"><span>Brightness</span><input type="range" id="adjB" min="-100" max="100" value="0"><output id="o-adjB">0</output></label>
+    <label class="sl" for="shake"><span>Video shake</span><input type="range" id="shake" min="0" max="4" step="1" value="0"><output id="o-shake">Off</output></label>
+  </div>
+  <button class="pill" id="adjR" type="button" style="justify-self:start">Reset</button>
+</div>
+
+<div class="pane" id="p-presets" hidden>
+  <h2 class="eye">Presets</h2>
+  <h1>Your looks, kept.</h1>
+  <p class="lede">Save the camera and every setting under a name. Tap a preset to bring the look back.</p>
+  <div class="prow"><input id="pname" type="text" maxlength="40" placeholder="Name this look" autocomplete="off" aria-label="Preset name"><button class="btn" id="psave" type="button">Save</button></div>
+  <div class="pchips" id="plist"></div>
+  <div class="acts"><button class="pill" id="pexp" type="button">Export</button><label class="pill plabel">Import<input id="pimp" type="file" accept=".json,application/json"></label></div>
+  <p class="note">Presets live on this phone, in this browser. Export them now and then to keep a copy.</p>
+</div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button type="button" data-pane="shoot" aria-current="page">Shoot</button>
+  <button type="button" data-pane="camera">Camera</button>
+  <button type="button" data-pane="look">Look</button>
+  <button type="button" data-pane="adjust">Adjust</button>
+  <button type="button" data-pane="presets">Presets</button>
+</nav>
 
 <style>
-.vfo{grid-column:1/-1;background:var(--ink);color:#1a0f0c;border:0}
-.rollc{border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px}
-.rollc p{font-size:15px}.rollc .acts{display:flex;flex-wrap:wrap;gap:8px}
-.rollc select{width:auto;min-width:8em}
-.dots{display:flex;flex-wrap:wrap;gap:4px}.dots i{width:10px;height:14px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--red)}
-.gal{background:var(--panel);border-radius:10px;padding:18px;display:grid;gap:14px}
-.galhead{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
-.galhead h2{font-size:20px;color:var(--ink);margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
-.grid button{padding:0;border:0;background:#0b0806;border-radius:6px;overflow:hidden;cursor:pointer;position:relative;aspect-ratio:3/2}
-.grid img{width:100%;height:100%;object-fit:cover;display:block}
-.grid span{position:absolute;left:6px;bottom:4px;font:16px VT323,monospace;color:#e2a048}
 #vf{position:fixed;inset:0;background:#000;z-index:50;display:grid;place-items:center}
 #vfc{max-width:100vw;max-height:100vh;width:auto;height:auto;display:block}
 .vftop,.vfbot{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:10px}
-.vftop{top:0}.vfbot{bottom:0;padding-bottom:max(20px,env(safe-area-inset-bottom))}
-.vfb{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:99px;min-height:44px;padding:0 16px;cursor:pointer}
-#vfmsg,#vfcount{color:#fff;font-size:14px;text-shadow:0 1px 3px #000;min-width:4em}
-#shutter{width:78px;height:78px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.35);background-clip:padding-box;cursor:pointer}
+.vftop{top:0;padding-top:max(14px,env(safe-area-inset-top))}
+.vfbot{bottom:0;flex-direction:column;gap:14px;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.vfrow{display:flex;justify-content:space-between;align-items:center;width:100%}
+.vfb{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);min-height:44px;padding:0 14px;cursor:pointer}
+#vfmsg,#vfcount{color:#fff;text-shadow:0 1px 3px #000;min-width:5em}
+.vfmodes{display:flex;gap:4px;background:rgba(0,0,0,.5);padding:4px}
+.vfmodes button{background:none;border:0;color:#bbb;min-height:36px;padding:0 14px;cursor:pointer}
+.vfmodes button.on{color:#111;background:#f3f1ec}
+#shutter{width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid rgba(255,255,255,.35);background-clip:padding-box;cursor:pointer;transition:transform .1s,border-radius .2s}
+#shutter.vid{background:#e8483b}
+#shutter.rec{border-radius:22%;transform:scale(.8);background:#e8483b}
 #shutter:active{transform:scale(.94)}
 #vfflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #vfflash.go{animation:fl .35s ease-out}
 @keyframes fl{from{opacity:.9}to{opacity:0}}
 </style>
-<section id="gal" class="gal" hidden>
-  <div class="galhead"><h2 id="galt">Your roll</h2>
-    <span class="acts">
-      <button class="pill hot" id="galsave" type="button">Save all</button>
-      <button class="pill" id="galsheet" type="button">Contact sheet</button>
-      <button class="pill" id="galredo" type="button" hidden>Re-develop with current settings</button>
-      <button class="pill" id="galclose" type="button">Close</button>
-    </span></div>
-  <div class="grid" id="grid"></div>
-</section>
-</main>
-
 <div id="vf" hidden>
   <canvas id="vfc"></canvas>
-  <div class="vftop"><button class="vfb" id="vfx" type="button">Close</button><span id="vfmsg"></span><button class="vfb" id="vfflip" type="button">Flip</button></div>
-  <div class="vfbot"><span id="vfcount"></span><button id="shutter" type="button" aria-label="Take picture"></button><span style="min-width:4em"></span></div>
+  <div class="vftop"><button class="vfb mono" id="vfx" type="button">Close</button><span class="mono" id="vfmsg"></span><button class="vfb mono" id="vfflip" type="button">Flip</button></div>
+  <div class="vfbot">
+    <div class="vfmodes mono" id="vfmodes"><button type="button" id="vfm-photo" class="on">Photo</button><button type="button" id="vfm-video">Video</button></div>
+    <div class="vfrow"><span class="mono" id="vfcount"></span><button id="shutter" type="button" aria-label="Take picture"></button><span style="min-width:5em"></span></div>
+  </div>
   <div id="vfflash"></div>
 </div>
 
@@ -297,6 +348,7 @@ const STOCKS={
   sunny:{lift:[18,11,6],gain:[252,236,206],con:1.3,sat:1.2},
   day:{lift:[8,14,22],gain:[240,247,252],con:1.18,sat:1.04},
   faded:{lift:[46,34,34],gain:[238,216,186],con:.9,sat:.74},
+  summer:{lift:[54,46,56],gain:[252,226,188],con:.8,sat:.78},
   mono:{lift:[22,20,17],gain:[238,233,222],con:1.35,sat:0}
 };
 
@@ -372,7 +424,8 @@ function cropBox(el,z=1){const[sw,sh]=dims(el),ar=H/W;let cw=sw,ch=sw*ar;if(ch>s
 function base(el,r){
   const c=pool('base',W,H),x=c.getContext('2d'),[sx,sy,cw,ch]=cropBox(el),u=Math.max(W,H)/1440;
   x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
-  x.translate(W/2+(r()-.5)*10*u,H/2+(r()-.5)*10*u);x.rotate((r()-.5)*.012);x.scale(1.035,1.035);
+  const wk=shakeLevel()*2,wx=(r()-.5)*10*u*wk,wy=(r()-.5)*10*u*wk,wr=(r()-.5)*.012*wk;
+  x.translate(W/2+wx,H/2+wy);x.rotate(wr);x.scale(1.035,1.035);
   x.drawImage(el,sx,sy,cw,ch,-W/2,-H/2,W,H);
   x.setTransform(1,0,0,1,0,0);
   const f=620/Math.max(W,H),s=pool('soft',W*f|0,H*f|0),sx2=s.getContext('2d');sx2.imageSmoothingQuality='high';
@@ -396,8 +449,10 @@ function glow(c,div,col,thr,alpha,grow){
 function makeFx(r,video){return{video,side:r()<.5?-1:1,ly:.15+r()*.7,lr:.35+r()*.25,ph:r()*6.28,scr:Array.from({length:4},()=>({x:r(),a:r()}))}}
 
 function develop(el,r,fx,t){const c=camera();return shakeIt(c==='cp'?developCP(el,r,fx,t):c==='tp'?developTP(el,r,fx,t):c==='gr'?developGR(el,r,fx,t):developS8(el,r,fx,t),fx,t)}
+const SHK=[0,.25,.5,.75,1],SHKN=['Off','Steady','Handheld','Walking','Wild'];
+function shakeLevel(){return SHK[Math.max(0,Math.min(4,+$('shake').value|0))]}
 function shakeIt(c,fx,t){
-  const s=+$('shake').value/100;if(!fx.video||fx.live||s<=0)return c;
+  const s=shakeLevel();if(!fx.video||fx.live||s<=0)return c;
   const p=fx.ph,A=Math.max(W,H)*.03*s,j=()=>(Math.random()-.5)*A*.3;
   const dx=(Math.sin(t*1.7+p)*.6+Math.sin(t*4.3+p*2)*.3)*A+j(),dy=(Math.sin(t*1.3+p*3)*.6+Math.sin(t*5.1+p)*.25)*A+j();
   const rot=(Math.sin(t*1.1+p*1.5)*.6+Math.sin(t*3.7+p)*.4)*.012*s,z=1+2.2*A/Math.min(W,H)+Math.abs(rot)*1.2;
@@ -440,7 +495,10 @@ function developS8(el,r,fx,t){
   if(la>.01){
     const ly=H*(fx.ly+(fx.video?Math.sin(t*.37+fx.ph)*.15:0)),lx=fx.side<0?-W*.08:W*1.08;
     const g=x.createRadialGradient(lx,ly,0,lx,ly,Math.max(W,H)*fx.lr);
-    g.addColorStop(0,`rgba(255,150,60,${.95*la})`);g.addColorStop(.35,`rgba(255,70,30,${.6*la})`);g.addColorStop(1,'rgba(255,40,20,0)');
+    if($('leakc').value==='prism'){
+      const P=[[255,250,235],[232,72,59],[240,138,44],[242,197,49],[108,192,74],[47,155,214],[90,85,200],[176,79,182]];
+      P.forEach((c,k)=>g.addColorStop(k/P.length,`rgba(${c[0]},${c[1]},${c[2]},${(k?.55:.85)*la})`));g.addColorStop(1,'rgba(176,79,182,0)');
+    }else{g.addColorStop(0,`rgba(255,150,60,${.95*la})`);g.addColorStop(.35,`rgba(255,70,30,${.6*la})`);g.addColorStop(1,'rgba(255,40,20,0)')}
     x.save();x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();
   }
   if(age>0){
@@ -758,13 +816,14 @@ function setOrig(){const c=crop(src);c.toBlob(b=>{if(origURL)URL.revokeObjectURL
 
 function ui(){
   const v=mode==='video',sh=mode==='shot',go=$('go');
-  $('cmp').hidden=v||sh;go.hidden=!v||running;$('stop').hidden=!running;
+  $('cmp').hidden=v||sh;go.hidden=!v||running||!vid;$('stop').hidden=!running;
   go.textContent=resBlob?'Develop again':'Develop video';go.classList.toggle('hot',!resBlob);
   $('save').hidden=running||(v?!resBlob:sh?!lastBlob:false);
   $('save').textContent=v?'Save video':'Save photo';
   const cm=camera(),cp=cm!=='s8';
   $('s8c').hidden=cm!=='s8';$('cpc').hidden=cm!=='cp';$('tpc').hidden=cm!=='tp';$('grc').hidden=cm!=='gr';
   $('tag').textContent={s8:'Super 8 home-movie film. Take or upload a photo or video.',cp:'A 2005 Nikon Coolpix S4 digital compact. Take or upload a photo or video.',tp:'A 2002 Olympus Trip 500 on 35mm film, straight back from the photo lab. Take or upload a photo or video.',gr:'A Ricoh GR III with its Image Control looks. Take or upload a photo or video.'}[cm];
+  $('camname').textContent=CAMNAME[cm];$('lookeye').textContent='Look · '+CAMNAME[cm];
   $('note').textContent=cm==='s8'?'Videos develop in real time at 18 frames a second, so a 30-second clip takes about 30 seconds. Changes to the sliders show up live while it runs.':'Videos develop in real time, so a 30-second clip takes about 30 seconds. Changes to the settings show up live while it runs.';
   const so=$('sound');for(const o of so.options)if(o.value==='proj'||o.value==='both')o.hidden=cp;
   if(cp&&(so.value==='proj'||so.value==='both'))so.value='orig';
@@ -884,13 +943,13 @@ async function getDl(){
 }
 
 const CAMNAME={s8:'Super 8',cp:'Coolpix S4',tp:'Olympus Trip 500',gr:'Ricoh GR III'};
-const CTRL={s8:['grain','halo','age','leak','vig','frame'],cp:['flash','wb','isz','jq','dstamp','lcd','smear','cnoise','fringe','csat'],tp:['tfilm','tflash','tdate','tborder','tgrain','tvig','tleak','tfade'],gr:['grm','grcrop','grgrain','grvig']};
+const CTRL={s8:['grain','halo','age','leak','vig','frame','leakc'],cp:['flash','wb','isz','jq','dstamp','lcd','smear','cnoise','fringe','csat'],tp:['tfilm','tflash','tdate','tborder','tgrain','tvig','tleak','tfade'],gr:['grm','grcrop','grgrain','grvig']};
 const ADJIDS=['adjT','adjE','adjB','shake'];
 const hint=t=>{$('hint').textContent=t};
 const pad2=n=>String(n).padStart(2,'0');
-function fmtOut(id){const e=$(id),o=$('o-'+id);if(!e||!o)return;const v=+e.value;o.textContent=id==='adjE'?(v>0?'+':'')+(v/100).toFixed(1):(id==='adjT'||id==='adjB')&&v>0?'+'+v:String(v)}
+function fmtOut(id){const e=$(id),o=$('o-'+id);if(!e||!o)return;const v=+e.value;if(id==='shake'){o.textContent=SHKN[v|0]||'Off';return}o.textContent=id==='adjE'?(v>0?'+':'')+(v/100).toFixed(1):(id==='adjT'||id==='adjB')&&v>0?'+'+v:String(v)}
 function setCamera(c){const r=$('c-'+c);if(!r||r.disabled)return false;r.checked=true;return true}
-function frameNo(n){const cm=camera();if(n==null)return({cp:37,tp:14}[cm])||10+seed%27;return cm==='cp'?Math.max(0,(roll?roll.size:36)-n):n}
+function frameNo(n){const cm=camera();if(n==null)return({cp:37,tp:14}[cm])||10+seed%27;return cm==='cp'?Math.max(0,36-n):n}
 function fileImg(f){return new Promise(r=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u})}
 function blobImg(b){return new Promise(r=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{r(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=()=>r(null);im.src=u})}
 function armed(btn,label,fn){if(btn.dataset.arm){fn();return}const t=btn.textContent;btn.dataset.arm=1;btn.textContent=label;setTimeout(()=>{if(btn.isConnected&&btn.dataset.arm){delete btn.dataset.arm;btn.textContent=t}},3500)}
@@ -989,7 +1048,7 @@ async function contactSheet(){
   const Wc=pd*2+cols*cw+(cols-1)*gap,Hc=head+pd+rows*(chh+gap+30);
   const c=mk(Wc,Hc),x=c.getContext('2d');
   x.fillStyle='#0d0a08';x.fillRect(0,0,Wc,Hc);
-  x.fillStyle='#f2e6d0';x.font='800 64px "Big Shoulders Display",Impact,sans-serif';x.fillText("Tuti's Camera Roll",pd,pd+50);
+  x.fillStyle='#f2e6d0';x.font='64px "Instrument Serif",Georgia,serif';x.fillText("Tuti's Camera Roll",pd,pd+50);
   x.fillStyle='#c9b294';x.font='24px "Work Sans",sans-serif';x.fillText(`${galSub?galSub+' · ':''}${n} shots · ${new Date().toLocaleDateString()}`,pd,pd+88);
   imgs.forEach((im,i)=>{
     const col=i%cols,row=i/cols|0,X=pd+col*(cw+gap),Y=head+pd*.4+row*(chh+gap+30);
@@ -1019,127 +1078,10 @@ async function developBatch(){
 async function onPhotos(list){
   const files=[...(list||[])].filter(Boolean);
   if(!files.length||running)return;
-  if(roll&&roll.state==='shooting'){
-    for(const f of files){
-      if(!roll||roll.state!=='shooting'){hint('The roll is full and has gone to the lab.');break}
-      const im=await fileImg(f);if(im)await addToRoll(im,false);
-    }
-    return;
-  }
   if(files.length>1){await loadBatch(files);return}
   const im=await fileImg(files[0]);
   if(!im){hint("Couldn't open that photo. Try a JPEG or PNG.");return}
   loadSource(im);
-}
-
-/* ---------- film roll ---------- */
-let roll=null,dbp=null;const RKEY='tuti-roll',mem=[];
-function rollLoad(){try{const r=JSON.parse(localStorage.getItem(RKEY)||'null');roll=r&&r.id?r:null}catch(e){roll=null}}
-function rollSave(){try{roll?localStorage.setItem(RKEY,JSON.stringify(roll)):localStorage.removeItem(RKEY)}catch(e){}}
-function idb(){
-  if(dbp)return dbp;
-  dbp=new Promise(res=>{try{const q=indexedDB.open('tutis-camera-roll',1);q.onupgradeneeded=()=>q.result.createObjectStore('shots',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);q.onblocked=()=>res(null)}catch(e){res(null)}});
-  return dbp;
-}
-async function putShot(s){
-  const d=await idb();if(!d){mem.push(s);return}
-  await new Promise(r=>{try{const t=d.transaction('shots','readwrite');t.objectStore('shots').put(s);t.oncomplete=r;t.onerror=()=>{mem.push(s);r()};t.onabort=()=>{mem.push(s);r()}}catch(e){mem.push(s);r()}});
-}
-async function getShots(rid){
-  let a=mem.filter(s=>s.roll===rid);const d=await idb();
-  if(d)a=a.concat(await new Promise(r=>{const out=[];try{const q=d.transaction('shots','readonly').objectStore('shots').openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(c.value.roll===rid)out.push(c.value);c.continue()}else r(out)};q.onerror=()=>r(out)}catch(e){r(out)}}));
-  const seen=new Set();return a.filter(s=>s.blob&&!seen.has(s.id)&&seen.add(s.id)).sort((x,y)=>x.n-y.n);
-}
-async function clearShots(rid){
-  for(let i=mem.length-1;i>=0;i--)if(mem[i].roll===rid)mem.splice(i,1);
-  const d=await idb();if(!d)return;
-  await new Promise(r=>{try{const t=d.transaction('shots','readwrite'),q=t.objectStore('shots').openCursor();q.onsuccess=()=>{const c=q.result;if(c){if(c.value.roll===rid)c.delete();c.continue()}};t.oncomplete=r;t.onerror=r;t.onabort=r}catch(e){r()}});
-}
-function nextMorning(){const d=new Date();d.setHours(8,0,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime()}
-function when(ts){
-  const d=new Date(ts),t=new Date(),tm=new Date();tm.setDate(t.getDate()+1);
-  const day=d.toDateString()===t.toDateString()?'today':d.toDateString()===tm.toDateString()?'tomorrow':d.toLocaleDateString(undefined,{weekday:'long'});
-  return `${day} at ${d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`;
-}
-function loadFilm(){
-  if(roll||running)return;
-  const n=+($('rsize')&&$('rsize').value)||24;
-  roll={id:'r'+Date.now().toString(36),camera:camera(),size:n,shots:0,state:'shooting'};
-  rollSave();rollUI();ui();
-  hint(`Loaded a ${n}-exposure roll in the ${CAMNAME[roll.camera]}. Shoot away: you'll see your photos when the roll comes back from the lab.`);
-}
-function sendToLab(){
-  if(!roll||roll.state!=='shooting'||!roll.shots)return;
-  roll.state='lab';roll.readyAt=nextMorning();rollSave();rollUI();ui();
-  hint(`Your roll is at the lab. It'll be ready ${when(roll.readyAt)}.`);
-}
-async function rollReady(){
-  if(!roll)return;
-  const shots=await getShots(roll.id);
-  if(!shots.length){hint("This roll's photos aren't on this device any more. The browser may have cleared them.");return}
-  showGallery(shots,'roll',`Your roll · ${shots.length} shots`,CAMNAME[roll.camera]);
-  openShot(shots[0].blob,'roll-01.jpg','Your roll is back from the lab! Tap any shot to view it, or Save all.');
-}
-function rollCheck(){if(roll&&roll.state==='lab'&&Date.now()>=roll.readyAt){roll.state='ready';rollSave();rollUI();ui();rollReady()}}
-async function newRoll(){
-  const old=roll;roll=null;rollSave();
-  if(old)await clearShots(old.id);
-  if(galKind==='roll'){$('gal').hidden=true;gal=[]}
-  rollUI();ui();hint('Roll cleared.');
-}
-async function exposedCard(n,size){
-  const c=mk(1200,800),x=c.getContext('2d');
-  x.fillStyle='#120b08';x.fillRect(0,0,1200,800);x.textAlign='center';
-  x.fillStyle='#e2a048';x.font='72px VT323,monospace';x.fillText(`EXPOSURE ${n} / ${size}`,600,380);
-  x.fillStyle='#c9b294';x.font='30px "Work Sans",sans-serif';x.fillText(n>=size?'Roll finished. It has gone to the lab.':'Hidden until the roll is developed',600,445);
-  return new Promise(r=>c.toBlob(r,'image/jpeg',.9));
-}
-async function addToRoll(el,fromVf){
-  if(!roll||roll.state!=='shooting')return;
-  const n=++roll.shots,size=roll.size,id=roll.id;rollSave();
-  const blob=await developStill(el,n);
-  if(!blob){roll.shots--;rollSave();hint('That shot could not be saved. Try again.');return}
-  await putShot({id:id+'-'+n,roll:id,n,blob});
-  if(roll&&roll.id===id&&roll.shots>=size)sendToLab();
-  rollUI();
-  if(!fromVf){
-    mode='shot';lastBlob=null;
-    const card=await exposedCard(n,size);
-    if(card){if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(card);out.src=outURL}
-    view('img');
-  }
-  ui();
-  hint(n>=size?`That was the last shot. The roll has gone to the lab and will be ready ${when(roll.readyAt)}.`:`Shot ${n} is on the roll, ${size-n} left. You'll see it when the roll is developed.`);
-}
-function rollUI(){
-  const b=$('rollc');b.textContent='';
-  const h=document.createElement('h2');h.style.margin='0';h.textContent='Film roll';
-  const p=document.createElement('p');b.append(h,p);
-  const acts=document.createElement('div');acts.className='acts';
-  const btn=(t,fn,hot)=>{const e=document.createElement('button');e.type='button';e.className='pill'+(hot?' hot':'');e.textContent=t;e.addEventListener('click',()=>fn(e));acts.append(e);return e};
-  if(!roll){
-    p.textContent='Load a roll and shoot without looking. Your photos stay hidden until the roll comes back from the lab at 8am the next morning.';
-    const s=document.createElement('select');s.id='rsize';s.setAttribute('aria-label','Roll length');
-    for(const n of[12,24,36]){const o=document.createElement('option');o.value=n;o.textContent=n+' exposures';if(n===24)o.selected=true;s.append(o)}
-    acts.append(s);btn('Load film',loadFilm,true);
-  }else if(roll.state==='shooting'){
-    p.textContent=`${CAMNAME[roll.camera]} · ${roll.shots} of ${roll.size} taken. Every photo you take or upload now goes on the roll.`;
-    const d=document.createElement('div');d.className='dots';
-    for(let i=0;i<roll.size;i++){const e=document.createElement('i');if(i<roll.shots)e.className='on';d.append(e)}
-    b.append(d);
-    if(roll.shots)btn('Send to the lab',sendToLab,true);
-    btn('Unload roll',e=>armed(e,'Tap again to throw it away',newRoll));
-  }else if(roll.state==='lab'){
-    p.textContent=`At the lab: ${roll.shots} shots from the ${CAMNAME[roll.camera]}. Ready ${when(roll.readyAt)}.`;
-    btn('Pick up now',e=>armed(e,'Tap again to skip the wait',()=>{roll.readyAt=Date.now();rollCheck()}));
-  }else{
-    p.textContent=`Your ${CAMNAME[roll.camera]} roll is developed: ${roll.shots} shots. Save the ones you love before starting a new roll.`;
-    btn('View roll',rollReady,true);
-    btn('New roll',e=>armed(e,'Tap again: this deletes the roll',newRoll));
-  }
-  b.append(acts);
-  const lock=!!roll&&roll.state==='shooting';
-  document.querySelectorAll('[name=camera]').forEach(r=>{r.disabled=lock&&r.value!==roll.camera});
 }
 
 /* ---------- live viewfinder ---------- */
@@ -1154,7 +1096,7 @@ async function vfStart(){
   if(!vfVideo.videoWidth)await new Promise(r=>{vfVideo.onloadedmetadata=r;setTimeout(r,2500)});
 }
 function vfStop(){if(vfStream){vfStream.getTracks().forEach(t=>t.stop());vfStream=null}}
-function vfInfo(){$('vfmsg').textContent=CAMNAME[camera()];$('vfcount').textContent=roll&&roll.state==='shooting'?`${roll.size-roll.shots} left`:''}
+function vfInfo(){$('vfmsg').textContent=CAMNAME[camera()];if(!vfRec)$('vfcount').textContent=''}
 async function vfOpen(){
   if(running||vfOn)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){hint(window.top!==window.self?vfDenied():"This browser can't open the camera.");return}
@@ -1165,16 +1107,18 @@ async function vfOpen(){
 }
 function vfClose(){
   if(!vfOn)return;
+  if(vfRec){vfStopRec();return}
   vfOn=false;vfStop();$('vf').hidden=true;document.body.style.overflow='';
   resize();ui();
 }
 function vfTick(now){
   if(!vfOn)return;
-  if(now-vfLast>=60&&vfVideo.videoWidth&&!vfBusy){
+  if(vfRec){const sec=(now-vfT0)/1000|0;$('vfcount').textContent='● '+String(sec/60|0).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}
+  if(now-vfLast>=(vfRec?1000/fps()-4:60)&&vfVideo.videoWidth&&!vfBusy){
     vfLast=now;vfN++;
     try{
       sizeLive(vfVideo);
-      const img=compose(develop(vfVideo,rng(seed+vfN*31),vfFx,now/1000),frameNo(roll&&roll.state==='shooting'?roll.shots+1:null));
+      const img=compose(develop(vfVideo,rng(seed+vfN*31),vfFx,now/1000),frameNo());
       const c=$('vfc');if(c.width!==img.width||c.height!==img.height){c.width=img.width;c.height=img.height}
       c.getContext('2d').drawImage(img,0,0);
     }catch(e){console.error(e)}
@@ -1187,13 +1131,62 @@ async function vfShoot(){
   try{
     const c=mk(vfVideo.videoWidth,vfVideo.videoHeight);c.getContext('2d').drawImage(vfVideo,0,0);
     const f=$('vfflash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
-    if(roll&&roll.state==='shooting'){
-      await addToRoll(c,true);vfInfo();
-      if(!roll||roll.state!=='shooting'){$('vfmsg').textContent='Roll finished';setTimeout(vfClose,1200)}
-    }else{vfClose();loadSource(c)}
+    vfClose();loadSource(c);
   }finally{vfBusy=false}
 }
 async function vfFlip(){vfFacing=vfFacing==='environment'?'user':'environment';try{await vfStart()}catch(e){hint('Could not switch cameras.');vfClose()}}
+
+/* ---------- panes ---------- */
+function showPane(n){
+  for(const b of document.querySelectorAll('.tabs button')){if(b.dataset.pane===n)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  for(const k of['shoot','camera','look','adjust','presets'])$('p-'+k).hidden=k!==n;
+  try{sessionStorage.setItem('tuti-pane',n)}catch(e){}
+  if(innerWidth<900)window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---------- viewfinder video ---------- */
+let vfMode='photo',vfRec=null,vfChunks=[],vfT0=0,vfMic=null,vfProj=null,vfStream2=null;
+function vfSetMode(m){if(vfRec)return;vfMode=m;$('vfm-photo').classList.toggle('on',m==='photo');$('vfm-video').classList.toggle('on',m==='video');$('shutter').classList.toggle('vid',m==='video');$('shutter').setAttribute('aria-label',m==='video'?'Start recording':'Take picture')}
+function vfShutter(){if(vfMode==='photo'){vfShoot();return}if(vfRec)vfStopRec();else vfStartRec()}
+async function vfStartRec(){
+  const cv=$('vfc');
+  if(!window.MediaRecorder||!cv.captureStream){hint("This browser can't record video here.");return}
+  const F=fps(),stream=cv.captureStream(F),snd=$('sound').value;
+  if(snd!=='none'){
+    try{
+      actx=actx||new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
+      const dest=actx.createMediaStreamDestination();
+      if(snd==='orig'||snd==='both'){
+        try{vfMic=await navigator.mediaDevices.getUserMedia({audio:true});
+          const sn=actx.createMediaStreamSource(vfMic),hp=actx.createBiquadFilter(),lp=actx.createBiquadFilter();
+          hp.type='highpass';hp.frequency.value=280;lp.type='lowpass';lp.frequency.value=4200;sn.connect(hp).connect(lp).connect(dest);
+        }catch(e){vfMic=null}
+      }
+      if(snd==='proj'||snd==='both'){vfProj=projector(actx);vfProj.out.connect(dest)}
+      dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    }catch(e){console.error(e)}
+  }
+  const mime=pickMime(),vb=camera()==='cp'?1.2e6:8e6;
+  let rec;try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:vb}:{videoBitsPerSecond:vb})}catch(e){rec=new MediaRecorder(stream)}
+  vfChunks=[];vfStream2=stream;
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)vfChunks.push(e.data)};
+  rec.onstop=()=>{
+    const type=rec.mimeType||mime||'video/webm';
+    if(vfMic){vfMic.getTracks().forEach(t=>t.stop());vfMic=null}
+    if(vfProj){vfProj.stop();vfProj=null}
+    if(vfStream2){vfStream2.getTracks().forEach(t=>t.stop());vfStream2=null}
+    $('shutter').classList.remove('rec');$('vfmodes').hidden=false;$('vfcount').textContent='';vfFx.live=true;
+    vfClose();
+    if(!vfChunks.length){hint('Nothing was recorded. Try again.');return}
+    resBlob=new Blob(vfChunks,{type});resExt=type.includes('mp4')?'mp4':'webm';
+    mode='video';vid=null;
+    if(resURL)URL.revokeObjectURL(resURL);resURL=URL.createObjectURL(resBlob);res.src=resURL;view('res');ui();
+    hint('Your film is ready. Play it, then tap Save video.');
+  };
+  vfRec=rec;vfFx.live=false;rec.start(500);vfT0=performance.now();
+  $('shutter').classList.add('rec');$('shutter').setAttribute('aria-label','Stop recording');$('vfmodes').hidden=true;
+}
+function vfStopRec(){if(!vfRec)return;const r=vfRec;vfRec=null;$('shutter').setAttribute('aria-label','Start recording');try{r.stop()}catch(e){}}
 
 /* ---------- presets ---------- */
 const PKEY='tuti-presets';
@@ -1207,7 +1200,7 @@ function capturePreset(name){
 }
 function applyPreset(p){
   if(!p||!CTRL[p.camera])return;
-  if(camera()!==p.camera&&!setCamera(p.camera)){hint(`That preset is for the ${CAMNAME[p.camera]}. Finish or unload the current roll first.`);return}
+  if(camera()!==p.camera&&!setCamera(p.camera)){hint(`That preset is for the ${CAMNAME[p.camera]}.`);return}
   for(const[id,val]of Object.entries(p.controls||{})){
     if(id==='stock'){const r=[...document.querySelectorAll('[name=stock]')].find(e=>e.value===String(val));if(r)r.checked=true;continue}
     if(!CTRL[p.camera].includes(id)&&!ADJIDS.includes(id))continue;
@@ -1223,8 +1216,8 @@ function renderPresets(){
   if(!list.length){const p=document.createElement('p');p.className='note';p.textContent='No presets yet. Set up a look you love, name it and save it.';box.append(p);return}
   for(const p of list){
     const w=document.createElement('span');w.className='pchip';
-    const b=document.createElement('button');b.type='button';b.textContent=`${p.name} · ${CAMNAME[p.camera]||''}`;b.addEventListener('click',()=>applyPreset(p));
-    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='✕';x.setAttribute('aria-label','Delete preset '+p.name);
+    const b=document.createElement('button');b.type='button';b.textContent=p.name;const sm=document.createElement('small');sm.textContent=CAMNAME[p.camera]||'';b.append(sm);b.addEventListener('click',()=>applyPreset(p));
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='Delete';x.setAttribute('aria-label','Delete preset '+p.name);
     x.addEventListener('click',()=>armed(x,'Delete?',()=>{pStore(pLoad().filter(q=>q.id!==p.id));renderPresets();hint(`Deleted “${p.name}”.`)}));
     w.append(b,x);box.append(w);
   }
@@ -1258,14 +1251,14 @@ async function importPresets(f){
 
 $('cam').addEventListener('change',e=>{onPhotos(e.target.files);e.target.value=''});
 $('pick').addEventListener('change',e=>{onPhotos(e.target.files);e.target.value=''});
-$('vcam').addEventListener('change',e=>{if(roll&&roll.state==='shooting')hint('Videos don\'t go on the film roll. Developing it as a normal video.');loadVideo(e.target.files[0]);e.target.value=''});
+$('vcam').addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''});
 $('vpick').addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''});
 const reView=()=>{if(mode==='video'&&!running&&resBlob)view('img')};
 function upd(){if(mode==='shot'&&src){mode='photo';setOrig();view('img');ui()}reView();render()}
 for(const id of['grain','halo','age','leak','vig','cnoise','fringe','csat','tgrain','tvig','tleak','tfade','grgrain','grvig','adjT','adjE','adjB','shake'])$(id).addEventListener('input',()=>{fmtOut(id);upd()});
 document.querySelectorAll('[name=stock]').forEach(e=>e.addEventListener('change',upd));
 $('frame').addEventListener('change',()=>{resize();upd()});
-for(const id of['flash','wb','jq','dstamp','lcd','smear','tfilm','tflash','tdate','tborder','grm','grcrop'])$(id).addEventListener('change',upd);
+for(const id of['leakc','flash','wb','jq','dstamp','lcd','smear','tfilm','tflash','tdate','tborder','grm','grcrop'])$(id).addEventListener('change',upd);
 $('isz').addEventListener('change',()=>{resize();upd()});
 document.querySelectorAll('[name=camera]').forEach(e=>e.addEventListener('change',()=>{if(running)return;resize();ui();upd()}));
 $('adjR').addEventListener('click',()=>{for(const id of ADJIDS){$(id).value=0;fmtOut(id)}upd()});
@@ -1280,7 +1273,12 @@ cmp.addEventListener('contextmenu',e=>e.preventDefault());
 $('vfopen').addEventListener('click',vfOpen);
 $('vfx').addEventListener('click',vfClose);
 $('vfflip').addEventListener('click',vfFlip);
-$('shutter').addEventListener('click',vfShoot);
+$('shutter').addEventListener('click',vfShutter);
+$('vfm-photo').addEventListener('click',()=>vfSetMode('photo'));
+$('vfm-video').addEventListener('click',()=>vfSetMode('video'));
+for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>showPane(b.dataset.pane));
+$('camlink').addEventListener('click',()=>showPane('camera'));
+try{const sp=sessionStorage.getItem('tuti-pane');if(sp&&$('p-'+sp))showPane(sp)}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&vfOn)vfClose()});
 $('galclose').addEventListener('click',()=>{$('gal').hidden=true;if(galKind==='batch')batch=null});
 $('galsave').addEventListener('click',saveAll);
@@ -1291,12 +1289,9 @@ $('pname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault()
 $('pexp').addEventListener('click',exportPresets);
 $('pimp').addEventListener('change',e=>{importPresets(e.target.files[0]);e.target.value=''});
 
-rollLoad();
-if(roll&&roll.state==='shooting')$('c-'+roll.camera).checked=true;
 src=sample();size(src,false);setOrig();view('img');
 for(const id of ADJIDS)fmtOut(id);
-rollUI();renderPresets();ui();render();
-rollCheck();setInterval(rollCheck,30000);
+renderPresets();ui();render();
 getDl().then(ui);
 document.fonts?.load('20px VT323').then(()=>{if(mode==='photo')render()}).catch(()=>{});
 }
