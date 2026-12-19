@@ -93,8 +93,45 @@ p{margin:0}button,select,input{font:inherit;color:inherit}
       <button class="btn ghost cmp" id="cmp" type="button">Hold for original</button>
     </div>
   </div>
+  <div class="qs" id="qs">
+    <div class="qdial" id="qdial" hidden>
+      <div class="qhead"><span id="qname"></span><b id="qval"></b></div>
+      <div class="qruler" id="qruler" role="slider" tabindex="0" aria-label=""><div class="qticks" id="qticks"></div><i class="qmark"></i></div>
+      <div class="qchips" id="qchips" role="group" hidden></div>
+    </div>
+    <div class="qrow" id="qrow" role="toolbar" aria-label="Quick controls"></div>
+  </div>
 </section>
 
+
+<style>
+.qs{display:grid;gap:8px;padding:0 20px}
+.qdial{display:grid;gap:6px;justify-items:center}
+.qhead{font:15px "Work Sans",system-ui,sans-serif;color:var(--mute)}
+.qhead b{color:var(--ink);font-weight:500;margin-left:8px;font-variant-numeric:tabular-nums}
+.qruler{position:relative;width:100%;max-width:520px;height:40px;overflow:hidden;cursor:ew-resize;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.qruler:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.qticks{position:absolute;top:8px;height:22px;left:50%;background:repeating-linear-gradient(90deg,var(--mute) 0 1px,transparent 1px 12px),repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 60px);background-size:12px 12px,60px 22px;background-repeat:repeat-x;background-position:0 5px,0 0;opacity:.85}
+.qmark{position:absolute;left:50%;top:2px;width:2px;height:36px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.qchips{display:flex;gap:8px;overflow-x:auto;max-width:100%;padding:2px 2px 4px;scrollbar-width:none}
+.qchips::-webkit-scrollbar{display:none}
+.qchips button{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:italic 15px "Playfair Display",Georgia,serif;cursor:pointer;white-space:nowrap}
+.qchips button[aria-pressed=true]{background:var(--ink);color:var(--ox);border-color:var(--ink)}
+.qrow{display:flex;gap:10px;overflow-x:auto;padding:4px 2px;scrollbar-width:none;scroll-snap-type:x proximity}
+.qrow::-webkit-scrollbar{display:none}
+.qb{flex:none;display:grid;justify-items:center;gap:4px;background:none;border:0;color:var(--mute);cursor:pointer;padding:0;width:62px;scroll-snap-align:start}
+.qb i{--p:0;position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:19px;color:var(--ink);background:conic-gradient(var(--ink) calc(var(--p)*1turn),var(--line) 0)}
+.qb i::before{content:"";position:absolute;inset:2px;border-radius:50%;background:var(--bg)}
+.qb i span{position:relative}
+.qb small{font:12px "Work Sans",system-ui,sans-serif;white-space:nowrap}
+.qb[aria-pressed=true] i::before{background:var(--ink)}
+.qb[aria-pressed=true] i{color:var(--ox)}
+.qb[aria-pressed=true] small{color:var(--ink)}
+.qb:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.qver{margin:0;color:var(--mute);font-size:12px;text-align:center}
+.ver{color:var(--mute);font-size:12px;margin-top:8px}
+@media(max-width:899px){.qs{padding:0 12px}.qb{width:56px}.qb i{width:44px;height:44px;font-size:17px}.qruler{height:34px}.qticks{top:6px}.qmark{height:30px}}
+</style>
 <style>
 .panes{padding:0 20px}
 .pane{display:grid;gap:22px;padding:8px 0 24px}
@@ -297,6 +334,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--sage)}
   <h2 class="eye">Presets</h2>
   <h1>Your looks, kept.</h1>
   <p class="lede">Save the camera and every setting under a name. Tap a preset to bring the look back.</p>
+  <p class="mono ver" id="pver"></p>
   <div class="prow"><input id="pname" type="text" maxlength="40" placeholder="Name this look" autocomplete="off" aria-label="Preset name"><button class="btn" id="psave" type="button">Save</button></div>
   <div class="pchips" id="plist"></div>
   <div class="acts"><button class="pill" id="pexp" type="button">Export</button><label class="pill plabel">Import<input id="pimp" type="file" accept=".json,application/json"></label></div>
@@ -377,10 +415,12 @@ const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;r
 const dims=el=>[el.videoWidth||el.naturalWidth||el.width,el.videoHeight||el.naturalHeight||el.height];
 const camera=()=>document.querySelector('[name=camera]:checked').value;
 const fps=()=>({cp:15,tp:24,gr:30}[camera()]||18);
+let FULL=false;
 function size(el,video){
   const[sw,sh]=dims(el);let long=video?960:1440;
   if(camera()==='cp')long=video?640:{'6m':2816,'2m':1600,vga:640}[$('isz').value];
   if(camera()==='tp'||camera()==='gr')long=video?960:1800;
+  if(FULL&&!video&&camera()!=='cp')long=Math.max(long,Math.min(3200,Math.max(sw,sh)));
   const short=Math.round(long*(camera()==='tp'||camera()==='gr'?2/3:.75));[W,H]=sh>sw*1.05?[short,long]:[long,short];
   if(camera()==='s8'){const f=$('frame').value;if(f==='s8l'||f==='s8p'){const s2=(Math.round(long*4.22/5.69)>>1)<<1;[W,H]=f==='s8l'?[long,s2]:[s2,long]}}
 }
@@ -1012,7 +1052,8 @@ async function deliver(files,zipName,isImg){
   setTimeout(()=>URL.revokeObjectURL(u),60000);hint('Downloaded. Check your Downloads folder.');
 }
 async function save(){
-  const v=mode==='video',data=v?resBlob:lastBlob;if(!data)return;
+  const v=mode==='video';let data=v?resBlob:lastBlob;if(!data)return;
+  if(!v){try{if(mode==='photo'&&src){hint('Developing at full size…');data=await renderFull()||data}data=await withExif(data)}catch(e){console.error(e)}}
   const pre={s8:'super8',cp:'coolpix',tp:'trip500',gr:'gr3'}[camera()];
   const name=v?`${pre}-film.${resExt}`:mode==='shot'?shotName:`${pre}-photo.jpg`;
   const type=v?(resExt==='mp4'?'video/mp4':'video/webm'):'image/jpeg';
@@ -1273,6 +1314,111 @@ $('roll').addEventListener('click',()=>{seed=(Math.random()*1e6)|0;upd()});
 $('go').addEventListener('click',runVideo);
 $('stop').addEventListener('click',stopRun);
 $('save').addEventListener('click',save);
+
+/* ---------- version, full-size develop, photo details (ported from the iPhone app) ---------- */
+const APP_VERSION='0.4.0';
+$('qver')&&($('qver').textContent='');
+$('pver').textContent=`version ${APP_VERSION} (web)`;
+function renderFull(){
+  return new Promise(res=>{
+    if(!src){res(null);return}
+    setTimeout(()=>{
+      FULL=true;let c=null;
+      try{size(src,false);c=compose(develop(src,rng(seed),makeFx(rng(seed+1),false),0),frameNo())}
+      catch(e){console.error(e)}
+      FULL=false;size(src,false);
+      if(!c){res(null);return}
+      c.toBlob(b=>res(b),'image/jpeg',Math.max(jpegQ(),.92));
+    },30);
+  });
+}
+function lookText(){
+  const cm=camera(),parts=[CAMNAME[cm]||cm];
+  if(cm==='s8'){const st=document.querySelector('[name=stock]:checked');if(st)parts.push(st.parentElement.textContent.trim())}
+  for(const [id,label] of (QS[cm]||[]).concat(QADJ)){const e=$(id);if(e&&e.type==='range')parts.push(label.toLowerCase()+' '+e.value)}
+  return parts.join(', ');
+}
+async function withExif(blob){
+  const buf=new Uint8Array(await blob.arrayBuffer());
+  if(buf[0]!==0xFF||buf[1]!==0xD8)return blob;
+  const enc=new TextEncoder(),d=new Date(),p=n=>String(n).padStart(2,'0');
+  const dt=`${d.getFullYear()}:${p(d.getMonth()+1)}:${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  const tags=[[0x010E,lookText()],[0x0131,`Tuti's Camera Roll ${APP_VERSION} (web)`],[0x0132,dt]].map(([t,v])=>[t,enc.encode(v.replace(/[^\x20-\x7E]/g,'')+'\0')]);
+  const n=tags.length,ifd=8,dataStart=ifd+2+n*12+4;let size=dataStart;for(const [,b] of tags)size+=b.length>4?b.length:0;
+  const t=new Uint8Array(size),v=new DataView(t.buffer);
+  t.set([0x49,0x49,0x2A,0x00]);v.setUint32(4,ifd,true);v.setUint16(ifd,n,true);
+  let off=dataStart;
+  tags.forEach(([tag,b],i)=>{const o=ifd+2+i*12;v.setUint16(o,tag,true);v.setUint16(o+2,2,true);v.setUint32(o+4,b.length,true);
+    if(b.length<=4)t.set(b,o+8);else{v.setUint32(o+8,off,true);t.set(b,off);off+=b.length}});
+  v.setUint32(ifd+2+n*12,0,true);
+  const hdr=enc.encode('Exif\0\0'),len=2+hdr.length+t.length,app1=new Uint8Array(2+len);
+  app1[0]=0xFF;app1[1]=0xE1;app1[2]=len>>8;app1[3]=len&255;app1.set(hdr,4);app1.set(t,4+hdr.length);
+  let at=2;if(buf[2]===0xFF&&buf[3]===0xE0)at=4+((buf[4]<<8)|buf[5]);
+  const out=new Uint8Array(buf.length+app1.length);out.set(buf.subarray(0,at));out.set(app1,at);out.set(buf.subarray(at),at+app1.length);
+  return new Blob([out],{type:'image/jpeg'});
+}
+
+/* ---------- quick controls: one dial at a time, the picture stays visible ---------- */
+const QS={
+  s8:[['stock','Stock','◉'],['grain','Grain','⁘'],['halo','Halation','☼'],['age','Dust','✺'],['leak','Leak','✦'],['leakc','Leak tint','◐'],['vig','Vignette','◎'],['frame','Border','▭']],
+  cp:[['cnoise','Noise','⁘'],['fringe','Fringe','◐'],['csat','Punch','✦'],['flash','Flash','ϟ'],['wb','White bal.','☼'],['dstamp','Date','#'],['smear','Streaks','≋'],['isz','Size','▭']],
+  tp:[['tfilm','Film','◉'],['tgrain','Grain','⁘'],['tvig','Vignette','◎'],['tleak','Leak','✦'],['tfade','Fade','◑'],['tflash','Flash','ϟ'],['tdate','Date','#'],['tborder','Border','▭']],
+  gr:[['grm','Mode','◉'],['grcrop','Crop','⌗'],['grgrain','Grain','⁘'],['grvig','Vignette','◎']]
+};
+const QADJ=[['adjT','Warmth','☀'],['adjE','Exposure','±'],['adjB','Brightness','◑'],['shake','Shake','〰']];
+let qOpen=null;const PX=6;
+function qKind(id){if(id==='stock')return'radio';const e=$(id);return e&&e.type==='range'?'range':'select'}
+function qFrac(id){const k=qKind(id);if(k==='range'){const e=$(id),mn=+e.min,mx=+e.max,v=+e.value;
+  if(mn<0)return Math.abs(v)/Math.max(-mn,mx);return(v-mn)/(mx-mn||1)}
+  if(k==='radio'){const r=[...document.querySelectorAll('[name=stock]')];return(r.findIndex(x=>x.checked)+1)/r.length}
+  const e=$(id);return(e.selectedIndex+1)/e.options.length}
+function qValText(id){const k=qKind(id);if(k==='range'){const o=$('o-'+id);return o?o.textContent:$(id).value}
+  if(k==='radio'){const r=document.querySelector('[name=stock]:checked');return r?r.parentElement.textContent.trim():''}
+  const e=$(id);return e.options[e.selectedIndex]?.textContent||''}
+function qItems(){return(QS[camera()]||[]).concat(QADJ)}
+function qBuild(){
+  const row=$('qrow');row.textContent='';
+  for(const [id,label,icon] of qItems()){
+    const b=document.createElement('button');b.type='button';b.className='qb';b.dataset.id=id;b.setAttribute('aria-pressed','false');
+    const i=document.createElement('i'),sp=document.createElement('span');sp.textContent=icon;sp.setAttribute('aria-hidden','true');i.append(sp);
+    const sm=document.createElement('small');sm.textContent=label;b.append(i,sm);
+    b.addEventListener('click',()=>qToggle(id));row.append(b);
+  }
+  const vb=document.createElement('p');vb.className='qver mono';vb.textContent='v'+APP_VERSION;vb.style.alignSelf='center';vb.style.flex='none';vb.style.padding='0 6px';row.append(vb);
+  if(qOpen&&!qItems().some(x=>x[0]===qOpen))qOpen=null;
+  qRefresh();
+}
+function qToggle(id){qOpen=qOpen===id?null:id;qRefresh();if(qOpen&&qKind(qOpen)==='range')$('qruler').focus({preventScroll:true})}
+function qRefresh(){
+  for(const b of document.querySelectorAll('.qb')){const id=b.dataset.id;b.querySelector('i').style.setProperty('--p',qFrac(id).toFixed(3));
+    b.setAttribute('aria-pressed',String(id===qOpen));b.setAttribute('aria-label',`${b.querySelector('small').textContent}: ${qValText(id)}`)}
+  const d=$('qdial');d.hidden=!qOpen;if(!qOpen)return;
+  const it=qItems().find(x=>x[0]===qOpen);if(!it){qOpen=null;d.hidden=true;return}const k=qKind(qOpen);
+  $('qname').textContent=it[1];$('qval').textContent=qValText(qOpen);
+  const ru=$('qruler'),ch=$('qchips');ru.hidden=k!=='range';ch.hidden=k==='range';
+  if(k==='range'){const e=$(qOpen),mn=+e.min,mx=+e.max,st=+e.step||1,steps=(mx-mn)/st,w=steps*PX;
+    const tk=$('qticks');tk.style.width=w+'px';tk.style.transform=`translateX(${-((+e.value-mn)/st)*PX}px)`;
+    ru.setAttribute('aria-label',it[1]);ru.setAttribute('aria-valuemin',mn);ru.setAttribute('aria-valuemax',mx);ru.setAttribute('aria-valuenow',e.value);ru.setAttribute('aria-valuetext',qValText(qOpen))}
+  else{ch.textContent='';ch.setAttribute('aria-label',it[1]);
+    const opts=k==='radio'?[...document.querySelectorAll('[name=stock]')].map(r=>[r.value,r.parentElement.textContent.trim(),r.checked]):[...$(qOpen).options].map(o=>[o.value,o.textContent,o.selected]);
+    for(const [v,t,on] of opts){const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',String(on));
+      b.addEventListener('click',()=>{if(k==='radio'){const r=document.querySelector(`[name=stock][value="${v}"]`);if(r&&!r.checked)r.click()}else{const e=$(qOpen);if(e.value!==v){e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}}qRefresh()});ch.append(b)}}
+}
+function qSet(v){const e=$(qOpen);if(!e)return;const mn=+e.min,mx=+e.max,st=+e.step||1;v=Math.round(Math.max(mn,Math.min(mx,v))/st)*st;
+  if(+e.value===v)return;e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));if(navigator.vibrate)try{navigator.vibrate(4)}catch(_){}qRefresh()}
+(()=>{const ru=$('qruler');let x0=0,v0=0,drag=false;
+  ru.addEventListener('pointerdown',ev=>{if(!qOpen||qKind(qOpen)!=='range')return;drag=true;x0=ev.clientX;v0=+$(qOpen).value;ru.setPointerCapture(ev.pointerId)});
+  ru.addEventListener('pointermove',ev=>{if(!drag)return;const e=$(qOpen),st=+e.step||1;qSet(v0-((ev.clientX-x0)/PX)*st)});
+  const end=()=>{drag=false};ru.addEventListener('pointerup',end);ru.addEventListener('pointercancel',end);
+  ru.addEventListener('dblclick',()=>{if(qOpen)qSet(+$(qOpen).defaultValue||0)});
+  ru.addEventListener('keydown',ev=>{if(!qOpen)return;const e=$(qOpen),st=(+e.step||1)*(ev.shiftKey?10:1);
+    if(ev.key==='ArrowRight'||ev.key==='ArrowUp'){qSet(+e.value+st);ev.preventDefault()}
+    else if(ev.key==='ArrowLeft'||ev.key==='ArrowDown'){qSet(+e.value-st);ev.preventDefault()}
+    else if(ev.key==='Home'){qSet(+e.min);ev.preventDefault()}else if(ev.key==='End'){qSet(+e.max);ev.preventDefault()}});
+})();
+document.addEventListener('input',()=>qRefresh());
+document.addEventListener('change',ev=>{if(ev.target&&ev.target.name==='camera')qBuild();else qRefresh()});
+qBuild();
 const cmp=$('cmp');
 const on=e=>{e.preventDefault();if(origURL)out.src=origURL},off=()=>{if(outURL)out.src=outURL};
 cmp.addEventListener('pointerdown',on);for(const t of['pointerup','pointerleave','pointercancel'])cmp.addEventListener(t,off);
