@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Super 8 filter</title>
+<meta name="claude:search" content="A Super 8 film filter for photos and videos. Take or upload a photo or video and it comes back looking like home-movie film, with grain, halation, warm faded colour, vignette, gate weave, flicker, dust, light leaks and a film-strip border with sprocket holes. Videos are developed at 18 frames per second with optional projector sound, then saved. Like a vintage film camera app or retro video filter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f0c;--panel:#26160f;--ink:#f2e6d0;--mute:#c9b294;--red:#e5322b;--line:#41291d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1{font:800 clamp(40px,8vw,56px)/1.05 "Big Shoulders Display",Impact,sans-serif;margin:0}
+p{margin:0}
+button,label.btn,select{font:600 16px "Work Sans",system-ui,sans-serif}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:20px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px}
+header p{color:var(--mute);max-width:48ch}
+.stage{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.stage{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
+figure{margin:0;display:grid;gap:10px}
+.shot{position:relative;background:#0b0806;border-radius:8px;overflow:hidden;min-height:200px;display:grid;place-items:center}
+.shot img,.shot canvas,.shot video{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+.shot img{-webkit-touch-callout:default;user-select:none}
+.dev{position:absolute;inset:auto 12px 12px auto;background:rgba(0,0,0,.65);color:var(--ink);padding:4px 10px;border-radius:99px;font-size:13px;opacity:0;transition:opacity .2s}
+.dev.on{opacity:1}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+figcaption{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:none;border:1px solid #6b4532;color:var(--ink);border-radius:99px;padding:0 18px;min-height:44px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.pill.hot{background:var(--red);border-color:var(--red);color:#fff}
+.pill:active{filter:brightness(1.2)}
+</style>
+<main>
+<header>
+  <h1>Super 8</h1>
+  <p>Take or upload a photo or video. It comes back looking like home-movie film.</p>
+</header>
+
+<div class="stage">
+<figure>
+  <div class="shot">
+    <img id="out" alt="Your photo with the Super 8 film effect">
+    <canvas id="live" hidden></canvas>
+    <video id="res" controls playsinline hidden></video>
+    <span class="dev" id="dev">Developing…</span>
+  </div>
+  <div class="bar" id="bar" hidden><i id="prog"></i></div>
+  <figcaption>
+    <span id="hint">Sample scene. Add your own photo or video.</span>
+    <span class="acts">
+      <button class="pill" id="cmp" type="button">Hold to see original</button>
+      <button class="pill hot" id="go" type="button" hidden>Develop video</button>
+      <button class="pill" id="stop" type="button" hidden>Stop</button>
+      <button class="pill hot" id="save" type="button" hidden>Save photo</button>
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+.panel{background:var(--panel);border-radius:10px;padding:18px;display:grid;gap:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:8px;cursor:pointer;text-align:center;padding:0 10px}
+.btn.main{background:var(--red);color:#fff}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid #6b4532}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+h2{font-size:14px;font-weight:600;color:var(--mute);margin:0 0 8px}
+.stocks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stocks label{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.stocks input{position:absolute;opacity:0}
+.stocks i{width:22px;height:22px;border-radius:50%;flex:none}
+.stocks label:has(input:checked){border-color:var(--red);background:#331b12}
+.stocks label:has(input:focus-visible){outline:3px solid var(--red)}
+.sl{display:grid;gap:12px}
+.sl label{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:15px}
+.sl output{text-align:end;color:var(--mute);font-size:14px}
+input[type=range]{width:100%;accent-color:var(--red);height:44px;margin:0}
+select{width:100%;min-height:48px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.roll{background:transparent;color:var(--ink);border:1px solid #6b4532;width:100%}
+.note{font-size:14px;color:var(--mute)}
+</style>
+<div class="panel">
+  <div class="row">
+    <label class="btn main">Take photo<input id="cam" type="file" accept="image/*" capture="environment"></label>
+    <label class="btn alt">Upload photo<input id="pick" type="file" accept="image/*"></label>
+    <label class="btn main">Record video<input id="vcam" type="file" accept="video/*" capture="environment"></label>
+    <label class="btn alt">Upload video<input id="vpick" type="file" accept="video/*"></label>
+  </div>
+
+  <div>
+    <h2>Film stock</h2>
+    <div class="stocks">
+      <label><input type="radio" name="stock" id="st-sunny" value="sunny" checked><i style="background:linear-gradient(135deg,#f2a640,#b8321e)"></i>Sunny 64</label>
+      <label><input type="radio" name="stock" id="st-day" value="day"><i style="background:linear-gradient(135deg,#7fc3d6,#2c6f8a)"></i>Daylight 100</label>
+      <label><input type="radio" name="stock" id="st-faded" value="faded"><i style="background:linear-gradient(135deg,#e7b9a0,#8c5a6b)"></i>Faded '70s</label>
+      <label><input type="radio" name="stock" id="st-mono" value="mono"><i style="background:linear-gradient(135deg,#ddd,#333)"></i>Mono</label>
+    </div>
+  </div>
+
+  <div class="sl">
+    <label for="grain">Grain<input type="range" id="grain" min="0" max="100" value="55"><output id="o-grain">55</output></label>
+    <label for="halo">Halation<input type="range" id="halo" min="0" max="100" value="50"><output id="o-halo">50</output></label>
+    <label for="age">Age &amp; dust<input type="range" id="age" min="0" max="100" value="35"><output id="o-age">35</output></label>
+    <label for="leak">Light leak<input type="range" id="leak" min="0" max="100" value="30"><output id="o-leak">30</output></label>
+    <label for="vig">Vignette<input type="range" id="vig" min="0" max="100" value="55"><output id="o-vig">55</output></label>
+  </div>
+
+  <div class="two">
+    <div><h2>Border</h2>
+      <select id="frame">
+        <option value="strip">Film strip</option>
+        <option value="gate">Rounded gate</option>
+        <option value="none">No border</option>
+      </select></div>
+    <div><h2>Video sound</h2>
+      <select id="sound">
+        <option value="orig">Original, lo-fi</option>
+        <option value="both">Original + projector</option>
+        <option value="proj">Projector clatter</option>
+        <option value="none">Silent</option>
+      </select></div>
+  </div>
+
+  <button class="btn roll" id="roll" type="button">New roll (reshuffle grain, dust and leaks)</button>
+  <p class="note">Videos develop in real time at 18 frames a second, so a 30-second clip takes about 30 seconds. Changes to the sliders show up live while it runs.</p>
+</div>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let W=1440,H=1080;
+const out=$('out'),live=$('live'),res=$('res'),dev=$('dev');
+let mode='photo',src=null,vid=null,seed=11,origURL='',outURL='',resURL='',lastBlob=null,resBlob=null,resExt='mp4';
+let busy=false,again=false,running=false,stopReq=false,nKey='',nBig,nFine,od=null,actx=null,dl=null;
+
+const STOCKS={
+  sunny:{lift:[18,11,6],gain:[252,236,206],con:1.3,sat:1.2},
+  day:{lift:[8,14,22],gain:[240,247,252],con:1.18,sat:1.04},
+  faded:{lift:[46,34,34],gain:[238,216,186],con:.9,sat:.74},
+  mono:{lift:[22,20,17],gain:[238,233,222],con:1.35,sat:0}
+};
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const P={};
+function pool(k,w,h){let c=P[k];if(!c)c=P[k]=document.createElement('canvas');if(c.width!==w||c.height!==h){c.width=w;c.height=h}return c}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const dims=el=>[el.videoWidth||el.naturalWidth||el.width,el.videoHeight||el.naturalHeight||el.height];
+function size(el,video){const[sw,sh]=dims(el),long=video?960:1440,short=video?720:1080;[W,H]=sh>sw*1.05?[short,long]:[long,short]}
+
+function sample(){
+  const W=1440,H=1080,c=mk(W,H),x=c.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,H*.62);
+  g.addColorStop(0,'#3d6fa6');g.addColorStop(.6,'#e9a27a');g.addColorStop(1,'#fbd7a0');
+  x.fillStyle=g;x.fillRect(0,0,W,H*.62);
+  g=x.createRadialGradient(W*.62,H*.56,0,W*.62,H*.56,H*.4);
+  g.addColorStop(0,'rgba(255,245,215,1)');g.addColorStop(.12,'rgba(255,236,190,.95)');g.addColorStop(1,'rgba(255,190,120,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H*.62);
+  x.fillStyle='#4a5a6e';x.beginPath();x.moveTo(0,H*.62);x.quadraticCurveTo(W*.18,H*.5,W*.36,H*.62);x.fill();
+  g=x.createLinearGradient(0,H*.62,0,H);g.addColorStop(0,'#3f6f8c');g.addColorStop(1,'#163a52');
+  x.fillStyle=g;x.fillRect(0,H*.62,W,H*.38);
+  x.fillStyle='rgba(255,236,190,.75)';
+  for(let i=0;i<26;i++){const y=H*.63+i*i*.55,w=(60-i*1.6)*(1+Math.sin(i*1.7)*.4);x.fillRect(W*.62-w/2,y,w,3+i*.25)}
+  x.fillStyle='#d8b183';x.beginPath();x.moveTo(0,H*.8);x.bezierCurveTo(W*.3,H*.76,W*.55,H*.9,W*.7,H);x.lineTo(0,H);x.fill();
+  x.fillStyle='#21140e';x.strokeStyle='#21140e';x.lineCap='round';
+  x.lineWidth=26;x.beginPath();x.moveTo(W*.16,H*.98);x.bezierCurveTo(W*.18,H*.7,W*.13,H*.45,W*.2,H*.22);x.stroke();
+  for(let i=0;i<7;i++){const a=-2.9+i*.62;x.lineWidth=14;x.beginPath();x.moveTo(W*.2,H*.22);
+    x.quadraticCurveTo(W*.2+Math.cos(a)*170,H*.22+Math.sin(a)*120-40,W*.2+Math.cos(a)*300,H*.22+Math.sin(a)*170+90);x.stroke()}
+  x.beginPath();x.arc(W*.42,H*.82,16,0,7);x.fill();x.fillRect(W*.42-14,H*.82+10,28,70);
+  x.beginPath();x.arc(W*.47,H*.84,12,0,7);x.fill();x.fillRect(W*.47-10,H*.84+8,20,52);
+  return c;
+}
+
+function noise(){
+  const k=W+'x'+H+':'+seed;if(nKey===k)return;nKey=k;
+  const r=rng(seed*7+3),bw=W>>1,bh=H>>1;
+  nBig=new Float32Array(bw*bh+bw*16+8);nFine=new Float32Array(W*H+W*32+8);
+  for(let i=0;i<nBig.length;i++)nBig[i]=r()+r()+r()-1.5;
+  for(let i=0;i<nFine.length;i++)nFine[i]=r()+r()-1;
+}
+
+function lut(st,fade){
+  const L=[new Uint8ClampedArray(256),new Uint8ClampedArray(256),new Uint8ClampedArray(256)],k=(st.con-1)*3;
+  for(let c=0;c<3;c++){
+    const lo=st.lift[c]+fade*34,hi=st.gain[c]-fade*16;
+    for(let i=0;i<256;i++){let v=i/255;v=v+k*(v*v*(3-2*v)-v);v=Math.max(0,Math.min(1,v));L[c][i]=lo+v*(hi-lo)}
+  }
+  return L;
+}
+
+function cropBox(el){const[sw,sh]=dims(el),ar=H/W;let cw=sw,ch=sw*ar;if(ch>sh){ch=sh;cw=sh/ar}return[(sw-cw)/2,(sh-ch)/2,cw,ch]}
+
+function base(el,r){
+  const c=pool('base',W,H),x=c.getContext('2d'),[sx,sy,cw,ch]=cropBox(el),u=Math.max(W,H)/1440;
+  x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,W,H);
+  x.translate(W/2+(r()-.5)*10*u,H/2+(r()-.5)*10*u);x.rotate((r()-.5)*.012);x.scale(1.035,1.035);
+  x.drawImage(el,sx,sy,cw,ch,-W/2,-H/2,W,H);
+  x.setTransform(1,0,0,1,0,0);
+  const f=620/Math.max(W,H),s=pool('soft',W*f|0,H*f|0),sx2=s.getContext('2d');sx2.imageSmoothingQuality='high';
+  sx2.drawImage(c,0,0,s.width,s.height);
+  x.imageSmoothingQuality='high';x.drawImage(s,0,0,W,H);
+  return c;
+}
+
+function crop(el){const c=mk(W,H),[sx,sy,cw,ch]=cropBox(el);c.getContext('2d').drawImage(el,sx,sy,cw,ch,0,0,W,H);return c}
+
+function glow(c,div,col,thr,alpha,grow){
+  const t=pool('t'+div,Math.max(2,W/div|0),Math.max(2,H/div|0)),tx=t.getContext('2d');tx.drawImage(c,0,0,t.width,t.height);
+  const d=tx.getImageData(0,0,t.width,t.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const l=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255;let k=Math.max(0,(l-thr)/(1-thr));k*=k;p[i]=col[0]*k;p[i+1]=col[1]*k;p[i+2]=col[2]*k;p[i+3]=255}
+  tx.putImageData(d,0,0);
+  const m=pool('m'+div,W/4|0,H/4|0),mx=m.getContext('2d');mx.imageSmoothingQuality='high';mx.drawImage(t,0,0,m.width,m.height);
+  const x=c.getContext('2d');x.save();x.globalCompositeOperation='screen';x.globalAlpha=alpha;x.imageSmoothingQuality='high';
+  x.drawImage(m,0,0,W,H);x.drawImage(m,-W*grow/2,-H*grow/2,W*(1+grow),H*(1+grow));x.restore();
+}
+
+function makeFx(r,video){return{video,side:r()<.5?-1:1,ly:.15+r()*.7,lr:.35+r()*.25,ph:r()*6.28,scr:Array.from({length:4},()=>({x:r(),a:r()}))}}
+
+function develop(el,r,fx,t){
+  const v=id=>+$(id).value/100;
+  const grain=v('grain'),halo=v('halo'),age=v('age'),leak=v('leak'),vig=v('vig');
+  const st=STOCKS[document.querySelector('[name=stock]:checked').value];
+  noise();
+  const c=base(el,r),x=c.getContext('2d');
+  const s=x.getImageData(0,0,W,H).data;
+  if(!od||od.width!==W||od.height!==H)od=x.createImageData(W,H);
+  const o=od.data,L=lut(st,age*.6),L0=L[0],L1=L[1],L2=L[2],sat=st.sat,cx=W/2,cy=H/2,ca=3.2*Math.max(W,H)/1440,ga=grain*34,bw=W>>1;
+  const fo=fx.video?(r()*W*32|0):0,bo=fx.video?(r()*bw*16|0):0;
+  const flick=fx.video?.95+r()*.08:.95+r()*.1,gx=(r()-.5)*.16,gy=(r()-.5)*.16,vk=vig*.75;
+  for(let y=0;y<H;y++){
+    const ny=(y-cy)/cy,row=y*W,brow=(y>>1)*bw+bo,frow=row+fo;
+    for(let X=0;X<W;X++){
+      const nx=(X-cx)/cx,off=Math.round(nx*ca),i=(row+X)*4;
+      const xr=Math.min(W-1,Math.max(0,X+off)),xb=Math.min(W-1,Math.max(0,X-off));
+      let R=s[(row+xr)*4],G=s[i+1],B=s[(row+xb)*4+2];
+      const l=.299*R+.587*G+.114*B;
+      R=l+(R-l)*sat;G=l+(G-l)*sat;B=l+(B-l)*sat;
+      R=L0[R<0?0:R>255?255:R|0];G=L1[G<0?0:G>255?255:G|0];B=L2[B<0?0:B>255?255:B|0];
+      const dd=nx*nx*.85+ny*ny,e=flick*(1+gx*nx+gy*ny)*(1-vk*dd*Math.sqrt(dd)*.55);
+      R*=e;G*=e;B*=e;
+      const ol=.3*R+.59*G+.11*B,w=1.15-Math.abs(ol-105)/190;
+      const n=(nBig[brow+(X>>1)]*.75+nFine[frow+X]*.5)*ga*w;
+      o[i]=R+n;o[i+1]=G+n*.96;o[i+2]=B+n*1.04;o[i+3]=255;
+    }
+  }
+  x.putImageData(od,0,0);
+  if(halo>0){glow(c,32,[255,70,25],.58,halo*.9,.06);glow(c,10,[255,225,180],.72,halo*.45,.02)}
+  const la=leak*(fx.video?.25+.75*Math.max(0,Math.sin(t*.8+fx.ph))**2:1);
+  if(la>.01){
+    const ly=H*(fx.ly+(fx.video?Math.sin(t*.37+fx.ph)*.15:0)),lx=fx.side<0?-W*.08:W*1.08;
+    const g=x.createRadialGradient(lx,ly,0,lx,ly,Math.max(W,H)*fx.lr);
+    g.addColorStop(0,`rgba(255,150,60,${.95*la})`);g.addColorStop(.35,`rgba(255,70,30,${.6*la})`);g.addColorStop(1,'rgba(255,40,20,0)');
+    x.save();x.globalCompositeOperation='screen';x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();
+  }
+  if(age>0){
+    const u=Math.max(W,H)/1440,nd=Math.round(fx.video?3+age*25:8+age*70);
+    for(let i=0;i<nd;i++){
+      const px=r()*W,py=r()*H,sz=(.8+r()*r()*5)*u,light=r()<.25;
+      x.fillStyle=light?`rgba(255,248,230,${.35+r()*.4})`:`rgba(12,8,5,${.45+r()*.45})`;
+      x.beginPath();x.ellipse(px,py,sz,sz*(.4+r()*.8),r()*3,0,7);x.fill();
+    }
+    const nh=fx.video?(r()<age*.15?1:0):(age>.25?1+(r()*age*3|0):0);
+    for(let i=0;i<nh;i++){
+      const px=r()*W,py=r()*H,len=(40+r()*140)*u,a=r()*6.28,j=()=>(r()-.5)*60*u;
+      x.strokeStyle=`rgba(15,10,6,${.5+r()*.3})`;x.lineWidth=(1.2+r())*u;x.beginPath();x.moveTo(px,py);
+      x.bezierCurveTo(px+Math.cos(a)*len*.4+j(),py+Math.sin(a)*len*.4+j(),px+Math.cos(a)*len*.8+j(),py+Math.sin(a)*len*.8+j(),px+Math.cos(a)*len,py+Math.sin(a)*len);x.stroke();
+    }
+    const ns=Math.round(age*3.5);
+    for(let i=0;i<ns;i++){
+      const sc=fx.scr[i];if(fx.video&&r()<.15)continue;
+      let px=fx.video?(sc.x+Math.sin(t*.5+sc.a*9)*.01)*W:r()*W;
+      x.strokeStyle=`rgba(255,250,235,${.08+(fx.video?sc.a:r())*.22*age})`;x.lineWidth=(.8+sc.a*1.2)*u;x.beginPath();x.moveTo(px,0);
+      for(let y=0;y<=H;y+=60){px+=(r()-.5)*2.5;x.lineTo(px,y)}x.stroke();
+    }
+  }
+  return c;
+}
+
+function rr(x,X,Y,w,h,rad){x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,rad):x.rect(X,Y,w,h)}
+function gateShadow(x,X,Y,w,h,rad,blur){
+  x.save();rr(x,X,Y,w,h,rad);x.clip();
+  x.shadowColor='rgba(0,0,0,.95)';x.shadowBlur=blur;x.fillStyle='#000';
+  x.beginPath();x.rect(X-w,Y-h,w*3,h*3);
+  if(x.roundRect)x.roundRect(X,Y,w,h,rad);else x.rect(X,Y,w,h);
+  x.fill('evenodd');x.restore();
+}
+const even=n=>(n>>1)<<1;
+function frameSize(){
+  const mode=$('frame').value,u=Math.min(W,H);
+  if(mode!=='strip')return[W,H];
+  return[even(W+u*.42),even(H+H*.3)];
+}
+
+function compose(img,n){
+  const mode=$('frame').value,u=Math.min(W,H);
+  if(mode==='none')return img;
+  if(mode==='gate'){
+    const c=pool('out',W,H),x=c.getContext('2d'),m=u*.016,rad=u*.06;
+    x.fillStyle='#070504';x.fillRect(0,0,W,H);
+    x.save();rr(x,m,m,W-2*m,H-2*m,rad);x.clip();x.drawImage(img,0,0);x.restore();
+    gateShadow(x,m,m,W-2*m,H-2*m,rad,u*.033);return c;
+  }
+  const pl=u*.32,mY=H*.15,gap=H*.075,[FW,FH]=frameSize(),rad=u*.047;
+  const c=pool('out',FW,FH),x=c.getContext('2d');
+  x.fillStyle='#0b0705';x.fillRect(0,0,FW,FH);
+  for(const dy of[-(H+gap),H+gap]){
+    x.save();rr(x,pl,mY+dy,W,H,rad);x.clip();x.globalAlpha=.55;x.drawImage(img,pl,mY+dy);x.restore();
+    gateShadow(x,pl,mY+dy,W,H,rad,u*.027);
+  }
+  x.save();rr(x,pl,mY,W,H,rad);x.clip();x.drawImage(img,pl,mY);x.restore();
+  gateShadow(x,pl,mY,W,H,rad,u*.03);
+  const hw=pl*.34,hh=u*.19,hx=pl*.3;
+  x.save();x.shadowColor='rgba(255,236,200,.55)';x.shadowBlur=18;x.fillStyle='#f1e5cc';
+  for(const dy of[-(H+gap),0,H+gap]){rr(x,hx,mY+dy+H/2-hh/2,hw,hh,hw*.22);x.fill()}
+  x.restore();
+  x.save();x.fillStyle='rgba(222,142,52,.7)';x.font=`600 ${u*.037|0}px "Work Sans",sans-serif`;
+  x.translate(pl*.82,mY+H*.5);x.rotate(-Math.PI/2);x.textAlign='center';
+  x.fillText('SUPER 8   ▸  '+n,0,0);x.restore();
+  return c;
+}
+
+function view(which){out.hidden=which!=='img';live.hidden=which!=='live';res.hidden=which!=='res'}
+
+function show(c){
+  c.toBlob(b=>{lastBlob=b;if(outURL)URL.revokeObjectURL(outURL);outURL=URL.createObjectURL(b);out.src=outURL},'image/jpeg',.92);
+}
+
+function render(){
+  const el=mode==='video'?vid:src;
+  if(!el||running)return;
+  if(busy){again=true;return}
+  busy=true;dev.textContent='Developing…';dev.classList.add('on');
+  setTimeout(()=>{
+    try{show(compose(develop(el,rng(seed),makeFx(rng(seed+1),mode==='video'),0),10+seed%27))}
+    catch(e){console.error(e);$('hint').textContent='Something went wrong developing that. Try another file.'}
+    busy=false;dev.classList.remove('on');
+    if(again){again=false;render()}
+  },30);
+}
+
+function setOrig(){const c=crop(src);c.toBlob(b=>{if(origURL)URL.revokeObjectURL(origURL);origURL=URL.createObjectURL(b)},'image/jpeg',.9)}
+
+function ui(){
+  const v=mode==='video';
+  const go=$('go');
+  $('cmp').hidden=v;go.hidden=!v||running;$('stop').hidden=!running;
+  go.textContent=resBlob?'Develop again':'Develop video';go.classList.toggle('hot',!resBlob);
+  $('save').hidden=running||(v?!resBlob:false);
+  $('save').textContent=v?'Save video':'Save photo';
+  $('bar').hidden=!running;
+}
+
+function loadPhoto(f){
+  if(!f)return;stopRun();
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{mode='photo';src=im;size(im,false);seed=(Math.random()*1e6)|0;resBlob=null;setOrig();view('img');ui();$('hint').textContent='Your photo, developed.';render()};
+  im.onerror=()=>{$('hint').textContent="Couldn't open that photo. Try a JPEG or PNG."};
+  im.src=u;
+}
+
+function loadVideo(f){
+  if(!f)return;stopRun();
+  if(vid){vid.pause();URL.revokeObjectURL(vid.src)}
+  const v=document.createElement('video');
+  v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('playsinline','');
+  v.src=URL.createObjectURL(f);
+  $('hint').textContent='Loading video…';
+  v.onloadedmetadata=()=>{
+    mode='video';vid=v;size(v,true);seed=(Math.random()*1e6)|0;resBlob=null;view('img');ui();
+    const d=isFinite(v.duration)?v.duration:0;
+    $('hint').textContent=`Video ready${d?' ('+Math.round(d)+'s)':''}. This is a preview frame. Tap Develop video.`;
+    v.currentTime=Math.min(.5,d/3||0);
+  };
+  v.onseeked=()=>{if(!running)render()};
+  v.onerror=()=>{$('hint').textContent="Couldn't open that video on this device. Try an MP4 or MOV."};
+  v.load();
+}
+
+function projector(a){
+  const sr=a.sampleRate,len=sr|0,b=a.createBuffer(1,len,sr),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*.03+Math.sin(i/sr*2*Math.PI*50)*.02;
+  for(let k=0;k<18;k++){const s=(k*len/18)|0;for(let j=0;j<sr*.014&&s+j<len;j++)d[s+j]+=(Math.random()*2-1)*.6*Math.exp(-j/(sr*.0025))}
+  const n=a.createBufferSource();n.buffer=b;n.loop=true;
+  const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1600;f.Q.value=.6;
+  const g=a.createGain();g.gain.value=.45;n.connect(f).connect(g);n.start();
+  return{out:g,stop:()=>{try{n.stop()}catch(e){}}};
+}
+
+function pickMime(){
+  const opts=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  for(const m of opts)if(window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;
+  return'';
+}
+
+function stopRun(){if(running)stopReq=true}
+
+async function runVideo(){
+  if(!vid||running)return;
+  if(!window.MediaRecorder||!live.captureStream){$('hint').textContent="This browser can't record video. Try Safari or Chrome."; return}
+  running=true;stopReq=false;resBlob=null;ui();
+  const snd=$('sound').value;
+  let proj=null,dest=null;
+  try{
+    if(snd!=='none'){
+      actx=actx||new (window.AudioContext||window.webkitAudioContext)();await actx.resume();
+      dest=actx.createMediaStreamDestination();
+      if(snd==='orig'||snd==='both'){
+        if(!vid._node)vid._node=actx.createMediaElementSource(vid);
+        vid._node.disconnect();
+        const hp=actx.createBiquadFilter();hp.type='highpass';hp.frequency.value=280;
+        const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+        vid._node.connect(hp).connect(lp).connect(dest);
+      }
+      if(snd==='proj'||snd==='both'){proj=projector(actx);proj.out.connect(dest)}
+    }
+  }catch(e){console.error(e);dest=null}
+
+  const[FW,FH]=frameSize();live.width=FW;live.height=FH;
+  const lx=live.getContext('2d');lx.fillStyle='#000';lx.fillRect(0,0,FW,FH);
+  view('live');
+  const stream=live.captureStream(18);
+  if(dest)dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  const mime=pickMime();resExt=mime.includes('mp4')?'mp4':'webm';
+  let rec;
+  try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8e6}:{videoBitsPerSecond:8e6})}
+  catch(e){rec=new MediaRecorder(stream)}
+  const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(r=>rec.onstop=r);
+
+  vid.pause();vid.currentTime=0;
+  await new Promise(r=>{vid.onseeked=r;setTimeout(r,800)});
+  vid.onseeked=()=>{if(!running)render()};
+  vid.muted=!(snd==='orig'||snd==='both');
+  try{await vid.play()}catch(e){vid.muted=true;try{await vid.play()}catch(e2){}}
+  rec.start(500);
+  $('hint').textContent='Developing your film…';
+  const fx=makeFx(rng(seed+1),true),dur=isFinite(vid.duration)?vid.duration:0;
+  let last=0,n=0;
+  await new Promise(resolve=>{
+    const tick=now=>{
+      if(stopReq||vid.ended||(dur&&vid.currentTime>=dur-.02)){resolve();return}
+      if(now-last>=1000/18-2){
+        last=now;n++;
+        try{const img=compose(develop(vid,rng(seed+n*977),fx,vid.currentTime),10+(n/18|0));lx.drawImage(img,0,0,FW,FH)}catch(e){console.error(e)}
+        if(dur)$('prog').style.width=(vid.currentTime/dur*100).toFixed(1)+'%';
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  vid.pause();if(proj)proj.stop();
+  rec.stop();await done;
+  stream.getTracks().forEach(t=>t.stop());
+  running=false;
+  resBlob=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});
+  resExt=(rec.mimeType||mime).includes('mp4')?'mp4':'webm';
+  if(resURL)URL.revokeObjectURL(resURL);resURL=URL.createObjectURL(resBlob);
+  res.src=resURL;view('res');ui();
+  $('hint').textContent=stopReq?'Stopped early. Here is what was developed.':'Your film is ready. Play it below.';
+  stopReq=false;
+}
+
+async function save(){
+  const v=mode==='video',data=v?resBlob:lastBlob;if(!data)return;
+  const name=v?`super8-film.${resExt}`:'super8-photo.jpg';
+  const type=v?(resExt==='mp4'?'video/mp4':'video/webm'):'image/jpeg';
+  const file=new File([data],name,{type});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});$('hint').textContent='Saved.';return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a'),u=URL.createObjectURL(file);
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+  $('hint').textContent='Downloaded. Check your Downloads folder.';
+}
+
+$('cam').addEventListener('change',e=>{loadPhoto(e.target.files[0]);e.target.value=''});
+$('pick').addEventListener('change',e=>{loadPhoto(e.target.files[0]);e.target.value=''});
+$('vcam').addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''});
+$('vpick').addEventListener('change',e=>{loadVideo(e.target.files[0]);e.target.value=''});
+for(const id of['grain','halo','age','leak','vig'])$(id).addEventListener('input',e=>{$('o-'+id).textContent=e.target.value;render()});
+document.querySelectorAll('[name=stock]').forEach(e=>e.addEventListener('change',render));
+$('frame').addEventListener('change',()=>{if(mode==='video'&&!running&&resBlob){view('img')}render()});
+$('roll').addEventListener('click',()=>{seed=(Math.random()*1e6)|0;if(mode==='video'&&!running)view('img');render()});
+$('go').addEventListener('click',runVideo);
+$('stop').addEventListener('click',stopRun);
+$('save').addEventListener('click',save);
+const cmp=$('cmp');
+const on=e=>{e.preventDefault();if(origURL)out.src=origURL},off=()=>{if(outURL)out.src=outURL};
+cmp.addEventListener('pointerdown',on);for(const t of['pointerup','pointerleave','pointercancel'])cmp.addEventListener(t,off);
+cmp.addEventListener('contextmenu',e=>e.preventDefault());
+
+src=sample();setOrig();view('img');ui();render();
+}
+</script>
+
+</body></html>
