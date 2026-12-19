@@ -367,6 +367,11 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--sage)}
 #shutter.vid{background:var(--ox);border-color:rgba(231,222,205,.6)}
 #shutter.rec{border-radius:22%;transform:scale(.8);background:var(--ox);border-color:var(--ink)}
 #shutter:active{transform:scale(.94)}
+#shutter{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#vflock{min-width:5em;display:grid;place-items:center;opacity:0;transition:opacity .15s}
+#vflock.show{opacity:1}
+#vflock i{width:44px;height:44px;border-radius:50%;border:1.5px dashed rgba(231,222,205,.7);display:grid;place-items:center;font-style:normal;color:var(--ink);font-size:16px}
+#vflock.on i{background:var(--ink);color:var(--ox);border-style:solid}
 #vfflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #vfflash.go{animation:fl .35s ease-out}
 @keyframes fl{from{opacity:.9}to{opacity:0}}
@@ -376,7 +381,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--sage)}
   <div class="vftop"><button class="vfb mono" id="vfx" type="button">Close</button><span class="mono" id="vfmsg"></span><button class="vfb mono" id="vfflip" type="button">Flip</button></div>
   <div class="vfbot">
     <div class="vfmodes mono" id="vfmodes"><button type="button" id="vfm-photo" class="on">Photo</button><button type="button" id="vfm-video">Video</button></div>
-    <div class="vfrow"><span class="mono" id="vfcount"></span><button id="shutter" type="button" aria-label="Take picture"></button><span style="min-width:5em"></span></div>
+    <div class="vfrow"><span class="mono" id="vfcount"></span><button id="shutter" type="button" aria-label="Take picture. Hold to record video"></button><span id="vflock" aria-hidden="true"><i>&#128274;&#xFE0E;</i></span></div>
   </div>
   <div id="vfflash"></div>
 </div>
@@ -1316,7 +1321,7 @@ $('stop').addEventListener('click',stopRun);
 $('save').addEventListener('click',save);
 
 /* ---------- version, full-size develop, photo details (ported from the iPhone app) ---------- */
-const APP_VERSION='0.4.0';
+const APP_VERSION='0.5.0';
 $('qver')&&($('qver').textContent='');
 $('pver').textContent=`version ${APP_VERSION} (web)`;
 function renderFull(){
@@ -1426,7 +1431,35 @@ cmp.addEventListener('contextmenu',e=>e.preventDefault());
 $('vfopen').addEventListener('click',vfOpen);
 $('vfx').addEventListener('click',vfClose);
 $('vfflip').addEventListener('click',vfFlip);
-$('shutter').addEventListener('click',vfShutter);
+/* hold the shutter to record, slide right onto the lock to keep recording (like the Camera app) */
+(()=>{const sh=$('shutter'),lk=$('vflock');const q={t:null,held:false,locked:false,x0:0,suppress:false,pendingStop:false};
+  const showLock=on=>{lk.classList.toggle('show',on);if(!on)lk.classList.remove('on')};
+  sh.addEventListener('pointerdown',ev=>{
+    if(vfMode!=='photo'||vfRec||vfBusy)return;
+    q.held=false;q.locked=false;q.pendingStop=false;q.x0=ev.clientX;
+    try{sh.setPointerCapture(ev.pointerId)}catch(_){}
+    q.t=setTimeout(async()=>{q.t=null;q.held=true;showLock(true);if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}
+      await vfStartRec();if(q.pendingStop){q.pendingStop=false;vfStopRec();showLock(false)}},350);
+  });
+  sh.addEventListener('pointermove',ev=>{
+    if(!q.held||q.locked)return;
+    if(ev.clientX-q.x0>60){q.locked=true;lk.classList.add('on');if(navigator.vibrate)try{navigator.vibrate(10)}catch(_){}hint('Recording. Tap the shutter to stop.')}
+  });
+  const up=()=>{
+    if(q.t){clearTimeout(q.t);q.t=null;return}
+    if(!q.held)return;
+    q.suppress=true;
+    if(!q.locked){if(vfRec){vfStopRec()}else q.pendingStop=true;showLock(false)}
+    q.held=false;
+  };
+  sh.addEventListener('pointerup',up);sh.addEventListener('pointercancel',up);
+  sh.addEventListener('contextmenu',e=>e.preventDefault());
+  sh.addEventListener('click',()=>{
+    if(q.suppress){q.suppress=false;return}
+    if(q.locked&&vfRec){q.locked=false;showLock(false);vfStopRec();return}
+    vfShutter();
+  });
+})();
 $('vfm-photo').addEventListener('click',()=>vfSetMode('photo'));
 $('vfm-video').addEventListener('click',()=>vfSetMode('video'));
 for(const b of document.querySelectorAll('.tabs button'))b.addEventListener('click',()=>showPane(b.dataset.pane));
